@@ -178,3 +178,13 @@ $('rows').addEventListener('change',e=>{if(e.target.dataset.select){e.target.che
 $('rows').addEventListener('click',e=>{const b=e.target.closest('[data-action],[data-more],[data-detail],[data-params]');if(!b)return;const x=departmentItems().find(i=>i.id===(b.dataset.action||b.dataset.more||b.dataset.detail||b.dataset.params));if(b.dataset.params){showParams(x);return}if(b.dataset.more||b.dataset.detail){showItemDetail(x);return}if(x.status==='待处理'||x.status==='失败')dispatch([x.id]);else openAgentTask(x)});
 $('demoDepartment').onchange=e=>{demoDepartment=e.target.value;activeType='全部';page=1;selected.clear();render()};
 $('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};$('batch').onclick=()=>dispatch([...selected]);$('filterButton').onclick=()=>{$('filterBar').hidden=!$('filterBar').hidden};['statusFilter','priorityFilter'].forEach(id=>$(id).onchange=()=>{page=1;render()});$('resetFilters').onclick=()=>{$('statusFilter').value='全部';$('priorityFilter').value='全部';page=1;render()};$('settingsButton').onclick=()=>toast('当前显示完整待办信息');$('moreButton').onclick=()=>toast('本页面使用本地演示数据');$('agentSpace').onclick=()=>modal('AgentSpace','此入口用于跳转 AgentSpace。当前为离线演示，尚未配置实际地址。',null,'关闭');$('closeDialog').onclick=()=>$('dialog').close();$('cancelDialog').onclick=()=>$('dialog').close();$('confirmDialog').onclick=()=>{if(dialogAction)dialogAction();$('dialog').close()};render();
+
+const workbench = $('workbench');
+$('expandWorkbench').hidden = !document.fullscreenEnabled;
+$('expandWorkbench').addEventListener('click', async () => {
+  try {
+    await workbench.requestFullscreen();
+  } catch {
+    window.location.assign(workbench.src);
+  }
+});
