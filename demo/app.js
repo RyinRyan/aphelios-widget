@@ -72,7 +72,7 @@ function progressTriggerHTML(item){
   return `<span class="wf-parameter"><button type="button" class="wf-trigger" data-progress="${escapeHTML(item.id)}" aria-label="${escapeHTML(`Workflow 进度，${summary}，查看任务详情`)}">${stepperHTML(item.workflow)}<span class="wf-current ${workflowCurrentClass(item)}">${escapeHTML(summary)}</span></button><span class="wf-preview" role="tooltip"><strong>${escapeHTML(item.workflow.name)} · 演示模拟</strong><ul>${list}</ul><small>点击查看任务详情</small></span></span>`;
 }
 function statusCellHTML(item){return `<div class="status-line">${statusWithParams(item)}</div>`}
-// 进度条是状态的相邻前置元素：宽屏时独占状态左侧的一列，窄屏时位于状态下方。
+// 进度条紧跟在状态之后：宽屏时位于状态右侧并同行，窄屏时位于状态下方。
 function rowProgressHTML(item){return item.workflow?`<div class="row-progress">${progressTriggerHTML(item)}</div>`:''}
 function rowActionText(item){return item.status==='待处理'?'ϟ 交给 Agent':item.status==='失败'?'重试':item.status==='待输入'?'前往 AgentSpace 处理 ↗':(item.status==='执行中'||item.status==='分配中')?'前往 AgentSpace ↗':'查看结果'}
 function rowActionHTML(item){return rowActionText(item).replace('ϟ ','ϟ&nbsp; ')}
@@ -95,7 +95,7 @@ function refreshTask(item){
   if(cell){
     cell.innerHTML=statusCellHTML(view);
     cell.parentElement.querySelector(':scope>.row-progress')?.remove();
-    if(view.workflow)cell.insertAdjacentHTML('beforebegin',rowProgressHTML(view));
+    if(view.workflow)cell.insertAdjacentHTML('afterend',rowProgressHTML(view));
   }
   const row=document.querySelector(`[data-activity-row="${id}"]`);if(row)row.outerHTML=activityRowHTML(view);
   const button=document.querySelector(`[data-action="${id}"]`);if(button){button.innerHTML=rowActionHTML(view);button.classList.toggle('primary',view.status==='待处理'||view.status==='失败')}
@@ -107,7 +107,7 @@ function render(){
  document.querySelector('.count').textContent=departmentItems().length;
  renderDepartment(); document.querySelector('.tabs').innerHTML=Object.entries(countsFor(departmentItems())).map(([type,count])=>`<button class="tab ${type} ${activeType===type?'active':''}" data-type="${type}" aria-pressed="${activeType===type}">${type} ${count}</button>`).join('');
  const list=filtered(), pages=Math.max(1,Math.ceil(list.length/5));page=Math.min(page,pages);
- $('rows').innerHTML=list.slice((page-1)*5,page*5).map(x=>`<div class="row"><input type="checkbox" aria-label="选择 ${x.id}" data-select="${x.id}" ${selected.has(x.id)?'checked':''}><span class="tag ${x.type}">${x.type}</span><div class="item-summary"><button class="item-detail-trigger" data-detail="${x.id}" aria-label="查看 ${x.id} 详情"><span class="item-name">${x.id}&nbsp; ${x.name}</span><span class="detail-hint">详情 ⓘ</span></button><div class="item-desc">${x.desc}</div><div class="detail-preview" role="tooltip"><span>需求编号 <b>${x.id}</b></span><span>需求标题 <b>${x.name}</b></span><span>需求描述 <b>${x.desc}</b></span><small>点击标题查看完整详情</small></div><div class="item-source">来源：${departmentSources[currentDepartment()]?.[x.type] || '暂无配置'} ${sourceEntry(x)}${x.plan ? ' · 执行方案：'+escapeHTML(x.plan) : ''}</div></div>${rowProgressHTML(x)}<div class="status-cell" data-status-cell="${x.id}">${statusCellHTML(x)}</div><div class="agent-id">${x.agent?escapeHTML(x.agent)+' ↗':''}</div><button class="row-action ${x.status==='待处理'||x.status==='失败'?'primary':''}" data-action="${x.id}">${rowActionHTML(x)}</button><button class="more" data-more="${x.id}" aria-label="${x.id} 更多操作">•••</button></div>`).join('')||'<div class="empty">没有符合条件的待办</div>';
+ $('rows').innerHTML=list.slice((page-1)*5,page*5).map(x=>`<div class="row"><input type="checkbox" aria-label="选择 ${x.id}" data-select="${x.id}" ${selected.has(x.id)?'checked':''}><span class="tag ${x.type}">${x.type}</span><div class="item-summary"><button class="item-detail-trigger" data-detail="${x.id}" aria-label="查看 ${x.id} 详情"><span class="item-name">${x.id}&nbsp; ${x.name}</span><span class="detail-hint">详情 ⓘ</span></button><div class="item-desc">${x.desc}</div><div class="detail-preview" role="tooltip"><span>需求编号 <b>${x.id}</b></span><span>需求标题 <b>${x.name}</b></span><span>需求描述 <b>${x.desc}</b></span><small>点击标题查看完整详情</small></div><div class="item-source">来源：${departmentSources[currentDepartment()]?.[x.type] || '暂无配置'} ${sourceEntry(x)}${x.plan ? ' · 执行方案：'+escapeHTML(x.plan) : ''}</div></div><div class="status-cell" data-status-cell="${x.id}">${statusCellHTML(x)}</div>${rowProgressHTML(x)}<div class="agent-id">${x.agent?escapeHTML(x.agent)+' ↗':''}</div><button class="row-action ${x.status==='待处理'||x.status==='失败'?'primary':''}" data-action="${x.id}">${rowActionHTML(x)}</button><button class="more" data-more="${x.id}" aria-label="${x.id} 更多操作">•••</button></div>`).join('')||'<div class="empty">没有符合条件的待办</div>';
  $('selectedCount').textContent=`已选 ${selected.size} 项`; $('pageInfo').textContent=`${page} / ${pages}`; $('prev').disabled=page===1;$('next').disabled=page===pages;
  const tracked=departmentItems().filter(x=>x.agent);
  renderLegend();

@@ -133,15 +133,18 @@
 .wf-preview li.failed::before{background:#f1244b}
 .wf-preview li b{margin-left:auto;font-weight:400;color:#8992b0}
 @media(max-width:700px){.wf-preview{display:none!important}}
-/* 列表：宽屏时进度条独占状态左侧的一列，与状态同行，占用摘要与状态之间的空白；没有进度的任务由摘要占用该列。 */
+/* 列表：宽屏时状态与进度条同行，状态在前、进度条紧随其后，占用摘要右侧的空白；状态列固定宽度，使各行状态标签和进度条的起点对齐；没有进度的任务进度列留空，各列保持对齐。 */
 @media(min-width:1201px){
- .row{grid-template-columns:32px 72px minmax(0,1.6fr) minmax(150px,.7fr) minmax(112px,.5fr) 110px 180px 28px}
- .row>div.row-progress{grid-column:4;grid-row:1;align-self:center;justify-self:end;width:100%}
- .row>div.status-cell{grid-column:5;grid-row:1;align-self:center}
- .row:not(:has(.row-progress))>.item-summary{grid-column:3/5}
+ .row{grid-template-columns:32px 72px minmax(0,1.6fr) 112px minmax(150px,.7fr) 110px 180px 28px}
+ .row>div.status-cell{grid-column:4;grid-row:1;align-self:center}
+ .row>div.row-progress{grid-column:5;grid-row:1;align-self:center;width:100%}
+ .row>div.agent-id,.row>button.row-action,.row>button.more{grid-row:1}
+ .row>div.agent-id{grid-column:6}
+ .row>button.row-action{grid-column:7}
+ .row>button.more{grid-column:8}
  .row-progress .wf-trigger{width:100%}
- .row-progress .wf{width:100%;justify-content:flex-end}
- .row-progress .wf-current{width:100%;text-align:right}
+ .row-progress .wf{width:100%;justify-content:flex-start}
+ .row-progress .wf-current{width:100%;text-align:left}
 }
 /* 任务追踪的总览在 1201～1359px 不足 454px，放不下任务总数和图例，图例会压到分隔线或活动列表上，改为上下排列；1360px 起恢复左右排列。 */
 @media(min-width:1201px) and (max-width:1359px){

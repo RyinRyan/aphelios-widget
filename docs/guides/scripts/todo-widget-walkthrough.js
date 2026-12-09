@@ -19,17 +19,20 @@ async (page) => {
   };
   const calm = () => page.waitForFunction(() => !document.getElementById('toast').classList.contains('show'), null, { timeout: 6000 }).then(() => page.waitForTimeout(300));
   const overflow = () => page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
-  // 列表中进度条的位置：宽屏（≥1201px）在状态标签左侧同行，其余宽度在状态标签下方。
+  // 列表中状态与进度条的位置：宽屏（≥1201px）状态在前、进度条在其右侧并同行，各行等高且各列对齐；其余宽度进度条在状态下方。
   const layout = () => page.evaluate(() => {
     const box = element => { const r = element.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height }; };
-    const row = document.querySelector('.row:has([data-status-cell="FE-2841"])');
+    const rows = [...document.querySelectorAll('#rows .row')];
+    const row = rows.find(entry => entry.querySelector('[data-status-cell="FE-2841"]'));
     const progress = box(row.querySelector('.row-progress'));
     const status = box(row.querySelector('.status-cell'));
     return {
-      besideStatus: progress.right <= status.left + 0.5 && progress.top < status.bottom && progress.bottom > status.top,
+      afterStatus: progress.left >= status.right - 0.5 && progress.top < status.bottom && progress.bottom > status.top,
       belowStatus: progress.top >= status.bottom - 0.5,
       rowHeight: Math.round(box(row).height),
-      plainRowHeight: Math.round(box(document.querySelector('.row:has([data-status-cell="RR-5672"])')).height)
+      statusToProgress: Math.round(progress.left - status.right),
+      rowHeights: [...new Set(rows.map(entry => Math.round(box(entry).height)))],
+      agentStarts: [...new Set(rows.map(entry => Math.round(box(entry.querySelector('.agent-id')).left)))]
     };
   });
 
