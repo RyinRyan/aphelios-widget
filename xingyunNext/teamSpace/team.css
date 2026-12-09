@@ -1,0 +1,81 @@
+/* ---- 团队交付地图（v1.2 · 移植自 v0.6 项目空间） ---- */
+.dm-map{overflow-x:auto;padding-bottom:6px;margin-bottom:20px}
+.dm-stage{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(238px,1fr);gap:13px}
+.dm-col{border-radius:17px;display:flex;flex-direction:column;transition:.16s;position:relative;overflow:hidden;
+  border:1.5px solid transparent;box-shadow:var(--shadow);background:rgba(255,255,255,.94)}
+.dm-col.done{border-color:#d5e9dd}
+.dm-col.current{border-color:var(--blue);background:linear-gradient(160deg,#fdfeff,#f5faff);box-shadow:0 8px 24px rgba(52,120,246,.12)}
+.dm-col.wait{border-color:#e7eaf1;background:rgba(255,255,255,.88)}
+.dm-blockflag{position:absolute;top:0;right:0;font-size:9.5px;font-weight:780;color:#fff;padding:3px 9px 3px 11px;
+  border-bottom-left-radius:11px;background:var(--amber);letter-spacing:.4px;z-index:2}
+.dm-blockflag.red{background:var(--red)}
+.dm-col-head{padding:14px 15px 10px}
+.dm-col-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.dm-col-no{font-family:var(--mono);font-size:10px;font-weight:760;color:var(--muted-2);letter-spacing:.8px}
+.dm-col h4{font-size:15px;font-weight:760;letter-spacing:-.2px;margin-bottom:3px}
+.dm-col .dm-sub{font-size:11px;color:var(--muted);line-height:1.45}
+.dm-tasks{padding:0 11px;display:flex;flex-direction:column;gap:8px;flex:1}
+.dm-tcard{border-radius:12px;background:#fbfcfe;border:1px solid #ecf0f6;padding:10px 11px;cursor:pointer;transition:.13s}
+.dm-col.current .dm-tcard{background:#fff}
+.dm-tcard:hover{transform:translateY(-1px);border-color:#d9e7fb;box-shadow:0 5px 14px rgba(34,48,76,.06)}
+.dm-tcard-top{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.dm-tcard-top .tag-code{font-size:9.5px}
+.dm-tcard .pill{margin-left:auto;transform:scale(.86);transform-origin:right center;flex:none}
+.dm-tcard b{display:block;font-size:12.5px;font-weight:720;color:#2c3b57;line-height:1.35;margin-bottom:2px}
+.dm-tcard small{display:block;font-size:10.5px;color:var(--muted);line-height:1.5;margin-bottom:6px}
+.dm-tcard-foot{display:flex;align-items:center;justify-content:space-between}
+.dm-tcard-owner{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:660;color:#51617e}
+.dm-tcard-owner .avatar{width:19px;height:19px;font-size:9px}
+.dm-ev-mini{border:0;background:transparent;color:var(--blue);font-size:10.5px;font-weight:700;cursor:pointer;padding:0;font-family:inherit}
+.dm-ev-mini:hover{text-decoration:underline}
+.dm-col-foot{padding:10px 15px 13px;margin-top:10px}
+.dm-foot-row{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;font-weight:700;color:var(--muted)}
+.dm-track{height:4px;border-radius:99px;background:#e8edf5;margin-top:7px;overflow:hidden}
+.dm-track i{display:block;height:100%;border-radius:99px;transition:.4s}
+.dm-out{margin-top:8px;font-size:10.5px;color:var(--muted)}
+.dm-out b{color:#51617e;font-weight:700}
+.dm-head-band{border-radius:19px;padding:18px 22px;margin-bottom:16px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+  background:linear-gradient(135deg,rgba(52,120,246,.05),rgba(123,97,209,.045));border:1px solid rgba(215,226,246,.9)}
+.dm-band-item{display:flex;flex-direction:column;gap:2px}
+.dm-band-item small{font-size:10.5px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;font-weight:700}
+.dm-band-item b{font-size:13.5px;color:#2c3b57;font-weight:720}
+.dm-band-sep{width:1px;height:34px;background:#e2e8f3;flex:none}
+.dm-workbench{border-radius:17px;margin-bottom:20px;padding:17px 19px;background:rgba(255,255,255,.96);border:1px solid rgba(229,233,241,.95);box-shadow:var(--shadow)}
+.dm-wb-head{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.dm-wb-head h3{font-size:16.5px;font-weight:750;letter-spacing:-.2px}
+.dm-wb-head p{font-size:11.5px;color:var(--muted);margin-top:2px}
+.dm-wb-count{margin-left:auto;text-align:right}
+.dm-wb-count b{display:block;font-size:21px;font-weight:790;color:#2c3b57}
+.dm-wb-count small{font-size:10.5px;color:var(--muted)}
+.dm-handoff-flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.dm-handoff{flex:1;min-width:210px;border-radius:14px;padding:12px 14px;background:#fbfcfe;border:1px solid #e8edf5;cursor:pointer;transition:.15s;position:relative}
+.dm-handoff:hover{transform:translateY(-1px);border-color:#d9e4f5;box-shadow:0 6px 16px rgba(34,48,76,.07)}
+.dm-handoff.blocked{background:#fff7f8;border-color:#f2ccd2}
+.dm-handoff.attention{background:#fffcf4;border-color:#f0dcae}
+.dm-ho-top{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.dm-ho-top .tag-code{font-size:9.5px}
+.dm-ho-title{font-size:12.5px;font-weight:720;color:#2c3b57}
+.dm-ho-line{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#51617e;padding:4px 0;flex-wrap:wrap}
+.dm-ho-line .who{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:#3a4a68}
+.dm-ho-line .who .avatar{width:20px;height:20px;font-size:9.5px}
+.dm-ho-arrow{color:#a8b6cc;font-weight:800;flex:none}
+.dm-ho-via{font-size:10px;color:var(--muted-2)}
+.dm-ho-stuck{margin-top:7px;display:flex;align-items:center;gap:7px;font-size:10.5px;border-radius:9px;padding:5px 9px;line-height:1.45}
+.dm-ho-stuck.red{background:#fdeef0;color:#b04a58}
+.dm-ho-stuck.amber{background:#fdf6e9;color:#9a7c3d}
+.dm-ho-stuck b{flex-shrink:0}
+.dm-ho-stuck .pill{margin-left:auto;flex:none;transform:scale(.82);transform-origin:right center}
+.dm-person-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dm-p{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 7px;border-radius:999px;background:#fff;border:1px solid #e6ebf4;
+  font-size:11.5px;font-weight:700;color:#3a4a68;cursor:pointer;transition:.14s}
+.dm-p:hover{border-color:#ccd9f2;background:#f6f9ff}
+.dm-p .avatar{width:22px;height:22px;font-size:10px}
+.dm-p small{font-size:9.5px;color:var(--muted);font-weight:640}
+.dm-p.blocked{border-color:#f0c2ca;background:#fff7f8}
+.dm-p.waiting{border-color:#efdfbd;background:#fffaf0}
+/* ============ 响应式（按 Widget 容器宽度） ============ */
+@container (max-width:640px){
+  .dm-band-sep{display:none}
+  /* 触屏：证据预览的触控热区扩大到约 28px 高，不改变排版 */
+  .dm-ev-mini{padding:7px 2px;margin:-7px 0}
+}

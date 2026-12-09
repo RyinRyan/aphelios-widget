@@ -1,0 +1,29 @@
+{
+  "name": "xingyun.huawei.com.Aphelios.xingyunNextWorkbench",
+  "displayName": "行云Next · 我的工作台",
+  "platform": "WEB",
+  "publisher": "RyinRyan",
+  "version": "1.0.0",
+  "description": "待我决策的阻断项、按段分组的待办、关键事件与最近作业",
+  "icon": "./assets/icon.svg",
+  "type": "package",
+  "category": "产品数据",
+  "department": "公共开发部",
+  "main": "./index.esm.js",
+  "extendProps": {
+    "initProps": {
+      "cellHeight": 80,
+      "column": 12,
+      "width": 12,
+      "height": 10,
+      "minWidth": 6,
+      "minHeight": 6
+    },
+    "supportDimendsions": {
+      "12*10": {
+        "name": "LargeCard"
+      }
+    }
+  },
+  "dependencies": {}
+}

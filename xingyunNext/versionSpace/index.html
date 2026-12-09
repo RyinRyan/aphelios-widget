@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>行云Next · 版本空间</title>
+  <link rel="icon" href="./assets/icon.svg">
+  <style>body { margin: 0 } #preview { height: 100vh }</style>
+</head>
+<body>
+  <div id="preview"></div>
+  <script type="module">
+    import { createApp } from 'vue'
+    import Card from './index.js'
+    createApp(Card).mount('#preview')
+  </script>
+</body>
+</html>

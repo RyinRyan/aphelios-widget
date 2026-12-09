@@ -1,32 +1,44 @@
-# 行云Next 端到端工作台 Widget
+# 行云Next Widget（五个独立 Widget）
 
-REQ-007 · 创建于 2026-12-08 · 更新于 2026-12-09
+REQ-008 · 创建于 2026-12-09 · 更新于 2026-12-09 · 当前规格与页面验证报告见 [REQ-008](../docs/requirements/REQ-008-2026-12-09-xingyun-next-widget-split.md)
 
-## 接入
+原「行云Next 端到端工作台」单组件已拆分为五个可独立发布、独立复制的 Widget。每个 Widget 都不再包含左侧导航树和顶部栏，页面区直接铺满宿主提供的容器；各 Widget 之间不再互相跳转。
 
-按 todoCard 约定，index.js 默认导出 Vue 3 的 Card.vue。宿主提供 Vue 和有明确宽高的容器。组件不依赖 index.html、iframe 或全局事件。各实例在 Shadow DOM 内渲染，工作台内部使用原型的本地模板和演示数据，刷新后重置。请勿将未转义的接口数据直接传入 HTML 模板。
+| 目录 | Widget | 内容 |
+|---|---|---|
+| [myWorkbench](myWorkbench/README.md) | 我的工作台 | 待我决策的阻断项（七步决策链）、按段分组的待办、关键事件、最近作业 |
+| [teamSpace](teamSpace/README.md) | 团队空间 | 四段交付地图、段间移交、阻塞落人 |
+| [versionSpace](versionSpace/README.md) | 版本空间 | 版本驾驶舱、需求全景、里程碑与交付、质量与知识 |
+| [maintenanceSpace](maintenanceSpace/README.md) | 维护空间 | 维护待办、网上问题台账、七步处理流、局点地图、知识沉淀、任务追踪 |
+| [harness](harness/README.md) | 工程面 | Harness 工程师视角的运行总览、工作流编排、事件、Agent、运行、门禁、资源 |
 
-```vue
-<script setup>
-import XingyunNext from './xingyunNext/index.js'
-</script>
-<template>
-  <div style="height: 800px">
-    <XingyunNext :widget-width="12" :widget-height="10" :editable="false" />
-  </div>
-</template>
+## 目录结构
+
+每个目录都是完整的 Widget 工程：package.json、manifest.json、index.js、Card.vue、源码、样式、图标和 widget.test.js，可以单独复制使用。接入方式见各目录的 README。
+
+以下文件在各目录中各有一份相同副本，修改后需同步到其余目录：
+
+- 五个目录都有：mockData.js、icons.js、common.js、base.css、Card.vue、index.js、vite.config.js。
+- myWorkbench、teamSpace、versionSpace 另有：taskDetail.js、taskDetail.css，即点任务卡进入的「任务作业现场」详情页；详情页右上角的「返回」回到各自 Widget 的列表页。
+
+## 运行、打包与验证
+
+在任一 Widget 目录内执行：
+
+```powershell
+npm ci
+npm run dev      # 独立预览，index.html 仅用于挂载组件
+npm test         # 构建后在 jsdom 中检查双实例隔离与主要交互
 ```
 
-widgetWidth 和 widgetHeight 为网格列数与行数，设定首选宽高比，实际布局使用容器尺寸。editable 为 true 时禁用卡片内业务交互，便于宿主编辑布局。
+npm run build 生成 dist/index.esm.js、manifest.json 和 assets/icon.svg，宿主需解析外部依赖 vue。manifest 中的发布者、名称和默认 12 × 10 网格为演示配置，上架前需核实。
 
-## 运行与打包
+页面中的身份、人员和业务数据均为演示样例，保存在各组件实例的内存中，刷新后重置；五个 Widget 的演示状态彼此独立，不连接真实系统，未在 AgentSpace 上架验证。
 
-在本目录执行 npm ci，然后执行 npm run dev 打开独立预览。index.html 仅负责挂载组件，不能直接双击预览。
+## 变更记录
 
-npm run build 生成 dist/index.esm.js、manifest.json 和 assets/icon.svg。宿主需解析外部依赖 vue。manifest 中的发布者 RyinRyan 和默认 12 × 10 网格为演示配置，上架前需核实发布帐号并补充平台要求的截图。
-
-## 验收
-
-npm test 构建并在 jsdom 中加载清单指定的入口，检查双实例隔离、证据弹窗、团队/版本/维护空间、Harness 角色、编辑态、尺寸更新及卸载。未接入真实业务接口，未在 AgentSpace 上架验证。
-
-2026-12-09 从单页演示改为独立 Vue 组件，所有文件限定在本目录。
+| 日期 | 需求 | 内容 |
+|---|---|---|
+| 2026-12-08 | REQ-007 v1.0 | 新增行云Next 工作台 Widget |
+| 2026-12-09 | REQ-007 v1.1 | 改为独立 Vue 组件，限定在独立目录 |
+| 2026-12-09 | REQ-008 | 拆分为五个独立 Widget，移除侧栏与顶部栏，删除跨 Widget 入口 |

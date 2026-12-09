@@ -1,0 +1,89 @@
+/* 维护空间 */
+.maint-hero{border-radius:19px;padding:20px 23px;margin-bottom:16px;background:linear-gradient(120deg,#17385e,#1f4a74);color:#fff;box-shadow:0 10px 28px rgba(23,56,94,.24)}
+.maint-seven{display:grid;grid-template-columns:repeat(7,1fr);gap:9px;margin:14px 0 4px}
+.ms-step{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);border-radius:13px;padding:11px 12px;position:relative}
+.ms-step.cur{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.48);box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.ms-step small{font-size:9.5px;letter-spacing:.6px;opacity:.7;text-transform:uppercase;font-weight:740}
+.ms-step b{display:block;font-size:12px;font-weight:730;margin-top:4px;line-height:1.35}
+.ms-step .ms-idx{position:absolute;top:9px;right:10px;font-size:10px;opacity:.55;font-family:var(--mono)}
+
+/* ============ 维护工作台 & 子页面（参考【维护段】原型） ============ */
+.iss-row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #edf0f6;border-radius:14px;padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:.15s}
+.iss-row:hover{border-color:#d5e2f6;box-shadow:0 6px 16px rgba(34,48,76,.07)}
+.iss-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none}
+.iss-ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.iss-ic.amber{background:var(--amber-soft);color:var(--amber)}
+.iss-ic.green{background:var(--green-soft);color:var(--green)}
+.iss-ic.blue{background:var(--blue-soft);color:var(--blue)}
+.iss-ic.red{background:var(--red-soft,#fdeeee);color:var(--red)}
+.iss-main{flex:1;min-width:0}
+.iss-main b{font-size:13.5px;font-weight:700;color:#2e3d58}
+.iss-main small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+.iss-act{display:flex;align-items:center;gap:9px;flex:none}
+.quick-nav{border:1px solid #e6ebf4;border-radius:13px;background:#fbfcff;padding:12px 13px;cursor:pointer;transition:.15s;text-align:left}
+.quick-nav:hover{border-color:#b9cdf1;background:#f5f9ff}
+.quick-nav .qn-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue)}
+.quick-nav .qn-ic svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.quick-nav b{display:block;font-size:12.5px;margin-top:8px;color:#2e3d58}
+.quick-nav small{font-size:10.5px;color:var(--muted)}
+.wf-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.wf-side{display:grid;gap:14px}
+.mform{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mfield{display:flex;flex-direction:column;gap:6px}
+.mfield.full{grid-column:1/-1}
+.mfield label{font-size:11.5px;font-weight:700;color:var(--muted)}
+.mfield input,.mfield select,.mfield textarea{border:1px solid #e0e6f0;border-radius:11px;background:#fff;padding:9px 12px;font:inherit;font-size:13px;color:var(--text);outline:0;transition:.15s}
+.mfield input:focus,.mfield select:focus,.mfield textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(52,120,246,.1)}
+.mfield textarea{min-height:76px;resize:vertical;line-height:1.65}
+.mfield input::placeholder,.mfield textarea::placeholder{color:#a7b2c3}
+.mupload{border:1.5px dashed #cfd9ea;border-radius:12px;background:#f8fafd;padding:13px 15px;font-size:12.5px;color:var(--muted)}
+.lvl-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.lvl-box{background:#f5f8fc;border:1px solid #e7edf5;border-radius:10px;padding:9px 5px;text-align:center}
+.lvl-box b{font-size:12px;color:#365b9f;display:block}
+.lvl-box small{display:block;font-size:10px;color:#8290a5;margin-top:3px}
+.mtree-panel{background:#fcfdff;border:1px solid #edf0f6;border-radius:14px;padding:12px;min-width:0}
+.mtree-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;font-size:12.5px;color:#58677d;cursor:pointer;transition:.14s}
+.mtree-item:hover{background:#f6f9ff;color:var(--blue-2)}
+.mtree-item.active{background:var(--blue-soft);color:var(--blue-2);font-weight:700}
+.mtree-item .cnt{margin-left:auto;font-size:10.5px;color:var(--muted-2)}
+.mtree-item.ind{padding-left:24px}
+.mtree-item.deep{padding-left:42px;font-size:12px;color:var(--muted)}
+.sol-card{border-left:3px solid #6e9af0;background:#f6f9ff;border-radius:0 11px 11px 0;padding:12px 14px;margin-top:9px}
+.sol-card b{font-size:12.5px;color:#2e3d58}
+.sol-card p{font-size:11.5px;color:#65748b;line-height:1.65;margin:6px 0 0}
+.map-cols{display:grid;grid-template-columns:280px minmax(0,1fr);gap:15px;align-items:start}
+/* 处理流步骤条（浅色，维护详情用） */
+.mw-steps{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:14px 0 2px}
+.mw-step{background:#fff;border:1px solid #e6ebf4;border-radius:12px;padding:10px 11px;position:relative;cursor:pointer;transition:.15s}
+.mw-step:hover{border-color:#b9cdf1}
+.mw-step.done{background:var(--green-soft);border-color:#cdeeda}
+.mw-step.cur{background:var(--blue-soft);border-color:#c6dcff;box-shadow:0 0 0 1px #c6dcff}
+.mw-step small{font-size:9.5px;letter-spacing:.5px;color:var(--muted-2);font-weight:750;text-transform:uppercase}
+.mw-step b{display:block;font-size:12px;margin-top:3px;color:#2e3d58}
+.mw-step .num{position:absolute;top:8px;right:10px;font-size:10px;font-family:var(--mono);color:var(--muted-2)}
+/* 进度条 */
+.progress-line{height:7px;border-radius:99px;background:#e9eef6;overflow:hidden;box-shadow:inset 0 1px 2px rgba(23,32,51,.05)}
+.progress-line span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3478f6,#6aa5f8);transition:width .4s ease}
+
+/* ============ 响应式（按 Widget 容器宽度） ============ */
+@container (max-width:1200px){
+  .wf-layout{grid-template-columns:1fr}
+  .map-cols{grid-template-columns:1fr}
+}
+@container (max-width:900px){
+  .maint-seven{grid-template-columns:repeat(4,1fr)}
+}
+@container (max-width:800px){
+  .lvl-grid{grid-template-columns:repeat(3,1fr)}
+  .mform{grid-template-columns:1fr}
+  .lvl-box b{font-size:15px}
+  .lvl-box small{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@container (max-width:640px){
+  /* 手机宽度：待办行的状态与按钮换到第二行，标题保持通栏可读 */
+  .iss-row{flex-wrap:wrap}
+  .iss-main{flex:1 1 calc(100% - 46px)}
+  .iss-act{flex:1 1 100%;justify-content:flex-end}
+  /* 七步处理流分两行排列，每步保留可读宽度 */
+  .mw-steps{grid-template-columns:repeat(4,1fr)}
+}

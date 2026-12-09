@@ -1,0 +1,29 @@
+{
+  "name": "xingyun.huawei.com.Aphelios.xingyunNextHarness",
+  "displayName": "行云Next · 工程面",
+  "platform": "WEB",
+  "publisher": "RyinRyan",
+  "version": "1.0.0",
+  "description": "Harness 工程视角的运行总览、工作流编排、事件、Agent、运行、门禁与资源",
+  "icon": "./assets/icon.svg",
+  "type": "package",
+  "category": "产品数据",
+  "department": "公共开发部",
+  "main": "./index.esm.js",
+  "extendProps": {
+    "initProps": {
+      "cellHeight": 80,
+      "column": 12,
+      "width": 12,
+      "height": 10,
+      "minWidth": 6,
+      "minHeight": 6
+    },
+    "supportDimendsions": {
+      "12*10": {
+        "name": "LargeCard"
+      }
+    }
+  },
+  "dependencies": {}
+}
