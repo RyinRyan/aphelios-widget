@@ -1,4 +1,4 @@
-// 画布 demo（demo/）的截图走查：重新截取 REQ-005、REQ-006 的交互截图，并截取 REQ-009 的节点进度截图。
+// 画布 demo（demo/）的截图走查：重新截取 REQ-005、REQ-006 的交互截图，并截取 REQ-009 的节点进度截图和 REQ-010 的尺寸规格截图。
 // 用法（仓库根目录；先启动 python -m http.server 8000 --bind 127.0.0.1 --directory demo）：
 //   playwright-cli open http://127.0.0.1:8000/
 //   playwright-cli run-code --filename docs/guides/scripts/todo-widget-walkthrough.js --raw
@@ -181,10 +181,13 @@ async (page) => {
   await shot('REQ-009/dispatch-done-1440.jpg', { fullPage: true });
   await page.setViewportSize({ width: 790, height: 900 });
   await shot('REQ-009/home-790.jpg', { fullPage: true });
+  // 大规格的画框高度固定，较窄画布上任务追踪位于画框的可滚动区域内，单独截取。
+  await shot('REQ-009/tracking-790.jpg', { target: '.panel.tracking' });
   const overflow790 = await overflow();
   const narrowLayout = { 790: await layout() };
   await page.setViewportSize({ width: 390, height: 844 });
   await shot('REQ-009/home-390.jpg', { fullPage: true });
+  await shot('REQ-009/tracking-390.jpg', { target: '.panel.tracking' });
   const overflow390 = await overflow();
   narrowLayout[390] = await layout();
   await page.locator('[data-progress="US-3320"]').click();
@@ -202,6 +205,32 @@ async (page) => {
   await page.waitForTimeout(250);
   await shot('REQ-009/failed-detail-1440.jpg');
   await page.click('#closeDetail');
+  // 四、REQ-010：Widget 尺寸规格。大规格即默认视图（见 REQ-009/home-1440.jpg）；中、小规格通过 ?size= 打开。
+  const frameSize = () => page.evaluate(() => { const frame = $('widgetFrame').getBoundingClientRect(); return `${Math.round(frame.width)}x${Math.round(frame.height)}`; });
+  await page.goto(url + '?size=medium');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await shot('REQ-010/medium-1440.jpg');
+  await shot('REQ-010/medium-frame.jpg', { target: '#widgetFrame' });
+  const mediumFrame = await frameSize();
+  await page.goto(url + '?size=small');
+  await page.waitForTimeout(150);
+  await shot('REQ-010/small-frame.jpg', { target: '#widgetFrame' });
+  const smallStats = await page.evaluate(() => [...document.querySelectorAll('#widgetSummary .stat')].map(li => `${li.querySelector('span').textContent} ${li.querySelector('strong').textContent}`).join('，'));
+  await page.locator('#widgetSummary [data-expand]').click();
+  await page.waitForTimeout(250);
+  await shot('REQ-010/expanded-1440.jpg');
+  const expanded = await page.evaluate(() => ({ open: $('expandDialog').open, rows: document.querySelectorAll('#rows .row').length }));
+  await page.locator('#closeExpand').click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(200);
+  await shot('REQ-010/small-390.jpg', { target: '#widgetFrame' });
+  const smallFrame390 = await frameSize();
+  await page.selectOption('#widgetSize', 'medium');
+  await page.waitForTimeout(200);
+  await shot('REQ-010/medium-390.jpg', { target: '#widgetFrame' });
+  const mediumFrame390 = await frameSize();
+  const overflow390size = await overflow();
+  log.req010 = { mediumFrame, smallStats, expanded, smallFrame390, mediumFrame390, overflow390size };
   log.req009 = { running, waiting, done, wideLayout, narrowLayout, overflow790, overflow390, overflow1201 };
   return JSON.stringify(log);
 }

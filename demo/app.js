@@ -37,6 +37,9 @@ function departmentItems(){
 }
 function countsFor(list){const order=currentDepartment()==='MAE-CN产品部'?['RR','IR','SR','US','DTS','MR']:['RR','FE','US','DTS','MR'];return Object.fromEntries([['全部',list.length],...order.map(type=>[type,list.filter(x=>x.type===type).length])]);}
 let selected=new Set([currentDepartment()==='MAE-CN产品部'?'IR-2841':'FE-2841','MR-1028','US-3320']), activeType='全部', page=1, dialogAction=null;
+// REQ-010：Widget 尺寸规格（演示配置）。large 通栏 × 1080；medium 720 × 360；small 360 × 360。实际尺寸由 AgentSpace 布局决定。
+let widgetSize='large',expanded=false;
+function isCompactList(){return widgetSize==='medium'&&!expanded}
 const $=id=>document.getElementById(id), statusClass={'执行中':'running','分配中':'review','已完成':'done','失败':'failed','待处理':'','待输入':'waiting'}, statusIcon={'已完成':'✓','分配中':'◷','失败':'⊗','待输入':'✎'};
 function statusHTML(status){return `<span class="status ${statusClass[status]||''}">${statusIcon[status]||'ϟ'} ${status}</span>`}
 function statusWithParams(item){
@@ -100,18 +103,20 @@ function refreshTask(item){
   const row=document.querySelector(`[data-activity-row="${id}"]`);if(row)row.outerHTML=activityRowHTML(view);
   const button=document.querySelector(`[data-action="${id}"]`);if(button){button.innerHTML=rowActionHTML(view);button.classList.toggle('primary',view.status==='待处理'||view.status==='失败')}
   renderLegend();
+  renderWidgetSummary();
   if($('detailDialog').open&&detailItemId===id)renderDetailProgress(view);
 }
 function filtered(){return departmentItems().filter(x=>(activeType==='全部'||x.type===activeType)&&($('statusFilter').value==='全部'||x.status===$('statusFilter').value)&&($('priorityFilter').value==='全部'||x.priority===$('priorityFilter').value))}
 function render(){
  document.querySelector('.count').textContent=departmentItems().length;
  renderDepartment(); document.querySelector('.tabs').innerHTML=Object.entries(countsFor(departmentItems())).map(([type,count])=>`<button class="tab ${type} ${activeType===type?'active':''}" data-type="${type}" aria-pressed="${activeType===type}">${type} ${count}</button>`).join('');
- const list=filtered(), pages=Math.max(1,Math.ceil(list.length/5));page=Math.min(page,pages);
- $('rows').innerHTML=list.slice((page-1)*5,page*5).map(x=>`<div class="row"><input type="checkbox" aria-label="选择 ${x.id}" data-select="${x.id}" ${selected.has(x.id)?'checked':''}><span class="tag ${x.type}">${x.type}</span><div class="item-summary"><button class="item-detail-trigger" data-detail="${x.id}" aria-label="查看 ${x.id} 详情"><span class="item-name">${x.id}&nbsp; ${x.name}</span><span class="detail-hint">详情 ⓘ</span></button><div class="item-desc">${x.desc}</div><div class="detail-preview" role="tooltip"><span>需求编号 <b>${x.id}</b></span><span>需求标题 <b>${x.name}</b></span><span>需求描述 <b>${x.desc}</b></span><small>点击标题查看完整详情</small></div><div class="item-source">来源：${departmentSources[currentDepartment()]?.[x.type] || '暂无配置'} ${sourceEntry(x)}${x.plan ? ' · 执行方案：'+escapeHTML(x.plan) : ''}</div></div><div class="status-cell" data-status-cell="${x.id}">${statusCellHTML(x)}</div>${rowProgressHTML(x)}<div class="agent-id">${x.agent?escapeHTML(x.agent)+' ↗':''}</div><button class="row-action ${x.status==='待处理'||x.status==='失败'?'primary':''}" data-action="${x.id}">${rowActionHTML(x)}</button><button class="more" data-more="${x.id}" aria-label="${x.id} 更多操作">•••</button></div>`).join('')||'<div class="empty">没有符合条件的待办</div>';
+ const compact=isCompactList(),pageSize=compact?Infinity:5,list=filtered(),pages=Math.max(1,Math.ceil(list.length/pageSize));page=Math.min(page,pages);
+ $('rows').innerHTML=list.slice((page-1)*pageSize,page*pageSize).map(x=>`<div class="row"><input type="checkbox" aria-label="选择 ${x.id}" data-select="${x.id}" ${selected.has(x.id)?'checked':''}><span class="tag ${x.type}">${x.type}</span><div class="item-summary"><button class="item-detail-trigger" data-detail="${x.id}" aria-label="查看 ${x.id} 详情"><span class="item-name">${x.id}&nbsp; ${x.name}</span><span class="detail-hint">详情 ⓘ</span></button><div class="item-desc">${x.desc}</div><div class="detail-preview" role="tooltip"><span>需求编号 <b>${x.id}</b></span><span>需求标题 <b>${x.name}</b></span><span>需求描述 <b>${x.desc}</b></span><small>点击标题查看完整详情</small></div><div class="item-source">来源：${departmentSources[currentDepartment()]?.[x.type] || '暂无配置'} ${sourceEntry(x)}${x.plan ? ' · 执行方案：'+escapeHTML(x.plan) : ''}</div></div><div class="status-cell" data-status-cell="${x.id}">${statusCellHTML(x)}</div>${rowProgressHTML(x)}<div class="agent-id">${x.agent?escapeHTML(x.agent)+' ↗':''}</div><button class="row-action ${x.status==='待处理'||x.status==='失败'?'primary':''}" data-action="${x.id}">${rowActionHTML(x)}</button><button class="more" data-more="${x.id}" aria-label="${x.id} 更多操作">•••</button></div>`).join('')||'<div class="empty">没有符合条件的待办</div>';
  $('selectedCount').textContent=`已选 ${selected.size} 项`; $('pageInfo').textContent=`${page} / ${pages}`; $('prev').disabled=page===1;$('next').disabled=page===pages;
  const tracked=departmentItems().filter(x=>x.agent);
  renderLegend();
- $('activityRows').innerHTML=tracked.map(activityRowHTML).join('')||'<div class="empty">暂无 Agent 任务</div>';
+ renderWidgetSummary();
+  $('activityRows').innerHTML=tracked.map(activityRowHTML).join('')||'<div class="empty">暂无 Agent 任务</div>';
 }
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3000)}
 function modal(title,content,action,confirm='确认'){$('dialogTitle').textContent=title;$('dialogContent').textContent=content;$('confirmDialog').textContent=confirm;dialogAction=action;$('dialog').showModal()}
@@ -272,4 +277,37 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 $('rows').addEventListener('change',e=>{if(e.target.dataset.select){e.target.checked?selected.add(e.target.dataset.select):selected.delete(e.target.dataset.select);render()}});
 $('rows').addEventListener('click',e=>{const b=e.target.closest('[data-action],[data-more],[data-detail],[data-params],[data-progress]');if(!b)return;const x=departmentItems().find(i=>i.id===(b.dataset.action||b.dataset.more||b.dataset.detail||b.dataset.params||b.dataset.progress));if(b.dataset.params){showParams(x);return}if(b.dataset.more||b.dataset.detail||b.dataset.progress){showItemDetail(x);return}if(x.status==='待处理'||x.status==='失败')dispatch([x.id]);else openAgentTask(x)});
 $('demoDepartment').onchange=e=>{demoDepartment=e.target.value;activeType='全部';page=1;selected.clear();render()};
-$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};$('batch').onclick=()=>dispatch([...selected]);$('filterButton').onclick=()=>{$('filterBar').hidden=!$('filterBar').hidden};['statusFilter','priorityFilter'].forEach(id=>$(id).onchange=()=>{page=1;render()});$('resetFilters').onclick=()=>{$('statusFilter').value='全部';$('priorityFilter').value='全部';page=1;render()};$('settingsButton').onclick=()=>toast('当前显示完整待办信息');$('moreButton').onclick=()=>toast('本页面使用本地演示数据');$('agentSpace').onclick=()=>modal('AgentSpace','此入口用于跳转 AgentSpace。当前为离线演示，尚未配置实际地址。',null,'关闭');$('closeDialog').onclick=()=>$('dialog').close();$('cancelDialog').onclick=()=>$('dialog').close();$('confirmDialog').onclick=()=>{if(dialogAction)dialogAction();$('dialog').close()};render();
+$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};$('batch').onclick=()=>dispatch([...selected]);$('filterButton').onclick=()=>{$('filterBar').hidden=!$('filterBar').hidden};['statusFilter','priorityFilter'].forEach(id=>$(id).onchange=()=>{page=1;render()});$('resetFilters').onclick=()=>{$('statusFilter').value='全部';$('priorityFilter').value='全部';page=1;render()};$('settingsButton').onclick=()=>toast(isCompactList()?'当前为紧凑列表，点击“完整视图”查看全部信息':'当前显示完整待办信息');$('moreButton').onclick=()=>toast('本页面使用本地演示数据');$('agentSpace').onclick=openAgentSpace;$('closeDialog').onclick=()=>$('dialog').close();$('cancelDialog').onclick=()=>$('dialog').close();$('confirmDialog').onclick=()=>{if(dialogAction)dialogAction();$('dialog').close()};
+// REQ-010：尺寸切换与完整视图。小规格的统计和入口渲染在 widgetSummary 中；完整视图把同一个 Widget 移入弹层，保留全部操作。
+function openAgentSpace(){modal('AgentSpace','此入口用于跳转 AgentSpace。当前为离线演示，尚未配置实际地址。',null,'关闭')}
+const widgetStatuses=[['待处理','#5b6590'],['分配中','#ff8c16'],['执行中','#1856ff'],['待输入','#e5a500'],['失败','#f1244b'],['已完成','#36c94e']];
+function renderWidgetSummary(){
+  const box=$('widgetSummary'),list=departmentItems(),count=status=>list.filter(x=>x.status===status).length;
+  box.hidden=!(widgetSize==='small'&&!expanded);
+  box.innerHTML=`<ul class="stat-grid" aria-label="按任务状态统计">${widgetStatuses.map(([status,color])=>`<li class="stat ${count(status)&&(status==='待输入'||status==='失败')?'attention':''}"><i style="--color:${color}"></i><span>${status}</span><strong>${count(status)}</strong></li>`).join('')}</ul><div class="widget-actions"><button type="button" class="primary" data-expand>查看全部待办</button><button type="button" class="widget-link" data-agentspace>前往 AgentSpace ↗</button></div><p class="widget-note">按任务状态统计 · 演示模拟</p>`;
+}
+const widgetSizeLabels={large:'大规格，通栏 × 1080',medium:'中规格，720 × 360',small:'小规格，360 × 360'};
+function applyWidgetSize(){
+  $('widgetFrame').dataset.size=widgetSize;$('widgetSize').value=widgetSize;
+  $('widgetFrame').setAttribute('aria-label','我的待办 Widget，'+widgetSizeLabels[widgetSize]);
+  // 当前尺寸写入地址栏参数，便于刷新后保持和分享；失败时忽略。
+  try{const params=new URLSearchParams(location.search);params.set('size',widgetSize);history.replaceState(null,'',location.pathname+'?'+params)}catch{}
+  $('widgetFrame').scrollTop=0;$('rows').scrollTop=0;page=1;render();
+}
+function openExpanded(){
+  if(expanded)return;
+  expanded=true;
+  $('expandHost').appendChild($('widget'));$('widgetFrame').dataset.expanded='true';
+  render();$('expandDialog').showModal();$('closeExpand').focus();
+}
+function closeExpanded(){if($('expandDialog').open)$('expandDialog').close()}
+$('widgetSize').onchange=e=>{widgetSize=e.target.value;applyWidgetSize()};
+$('expandButton').onclick=openExpanded;
+$('widgetSummary').addEventListener('click',e=>{if(e.target.closest('[data-expand]'))openExpanded();else if(e.target.closest('[data-agentspace]'))openAgentSpace()});
+$('closeExpand').onclick=closeExpanded;
+$('expandDialog').addEventListener('close',()=>{expanded=false;delete $('widgetFrame').dataset.expanded;$('widgetFrame').insertBefore($('widget'),$('widgetFrame').firstChild);render();(widgetSize==='small'?$('widgetSummary').querySelector('[data-expand]'):$('expandButton'))?.focus()});
+// 点击弹层外的遮罩关闭完整视图。
+$('expandDialog').addEventListener('click',e=>{if(e.target===$('expandDialog'))closeExpanded()});
+const requestedSize=new URLSearchParams(location.search).get('size');
+widgetSize=['large','medium','small'].includes(requestedSize)?requestedSize:'large';
+applyWidgetSize();render();
