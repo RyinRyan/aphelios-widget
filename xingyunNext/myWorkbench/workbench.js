@@ -36,19 +36,8 @@ export function createWorkbench(view) {
     'close-modal'() { closeModalNow() },
     'close-modal-ok'() { closeModalNow(); toast('已确认 · 记录已归档到决策链') },
     notice() { toast('3 条通知：TC-ALM-017 待归因 · TR 审定待办 · 知识候选待审') },
-    /* ---- 演示状态机：七步决策链 ---- */
+    /* ---- 演示状态：归因确认（入口在测试段作业现场的归因建议卡片） ---- */
     'approve-h10'() { S.diagnosisConfirmed = true; toast('H10 归因已确认 · 修复任务已创建并指派 TSDD Agent'); render() },
-    'deploy-fix'() { S.fixDeployed = true; toast('修复 Run 部署中 · 复用原失败输入自动回测…'); render() },
-    'pass-retest'() { S.retestPassed = true; toast('回测通过 7/7 · 回归结论待李智勇审定（H07）'); render() },
-    'approve-h07'() { S.regressionApproved = true; toast('H07 回归结论已审定 · 42/42 通过 · 转向 TR 决策'); render() },
-    'approve-h08'() { S.trApproved = true; toast('H08 TR 出口已审定 · 发布请求已推送等待回执'); render() },
-    'publish-success'() { S.releaseReceipt = true; toast('发布回执：SUCCEEDED · 已进入版本包'); render() },
-    'approve-knowledge'() { S.knowledgeApproved = true; toast('H09 知识候选已入库 · 维护空间可检索命中'); render() },
-    reset() {
-      S.diagnosisConfirmed = false; S.fixDeployed = false; S.retestPassed = false; S.regressionApproved = false
-      S.trApproved = false; S.releaseReceipt = false; S.knowledgeApproved = false
-      toast('演示已重置为初始态：等待 TC-ALM-017 归因确认'); render()
-    },
   }
 
   function dispatch(event) {

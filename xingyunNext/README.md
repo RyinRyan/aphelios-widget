@@ -6,7 +6,7 @@ REQ-008 · 创建于 2026-12-09 · 更新于 2026-12-09 · 当前规格与页面
 
 | 目录 | Widget | 内容 |
 |---|---|---|
-| [myWorkbench](myWorkbench/README.md) | 我的工作台 | 待我决策的阻断项（七步决策链）、按段分组的待办、关键事件、最近作业 |
+| [myWorkbench](myWorkbench/README.md) | 我的工作台 | 指标、按段分组的待办、关键事件、最近作业 |
 | [teamSpace](teamSpace/README.md) | 团队空间 | 四段交付地图、段间移交、阻塞落人 |
 | [versionSpace](versionSpace/README.md) | 版本空间 | 版本驾驶舱、需求全景、里程碑与交付、质量与知识 |
 | [maintenanceSpace](maintenanceSpace/README.md) | 维护空间 | 维护待办、网上问题台账、七步处理流、局点地图、知识沉淀、任务追踪 |
@@ -42,3 +42,4 @@ npm run build 生成 dist/index.esm.js、manifest.json 和 assets/icon.svg，宿
 | 2026-12-08 | REQ-007 v1.0 | 新增行云Next 工作台 Widget |
 | 2026-12-09 | REQ-007 v1.1 | 改为独立 Vue 组件，限定在独立目录 |
 | 2026-12-09 | REQ-008 | 拆分为五个独立 Widget，移除侧栏与顶部栏，删除跨 Widget 入口 |
+| 2026-12-09 | REQ-008 v1.1 | 删除「我的工作台」顶部的决策横幅及其中的决策按钮，确认归因的入口保留在测试段作业现场 |

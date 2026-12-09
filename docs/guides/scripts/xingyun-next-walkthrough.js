@@ -70,18 +70,22 @@ async (page) => {
     { name: 'wb-home-790', w: M7, h: H9, shot: 'wb-home-790' },
     { name: 'wb-home-390', w: P, h: PH, shot: 'wb-home-390' },
     { name: 'wb-home-bottom-1440', w: W, h: H9, do: [['scrollBottom']], shot: 'wb-home-bottom-1440' },
-    { name: 'wb-evidence-1440', do: [['scrollTop'], ['click', '[data-action="open-evidence"][data-ev="EV-TC017"]']], shot: 'wb-evidence-1440' },
+    /* 证据弹窗：从测试段待办进入作业现场，在证据页签打开 */
+    { name: 'wb-evidence-1440', do: [['scrollTop'], ['click', '.todo-row[data-task="T-TST-REG"]'], ['wait', 2700], ['click', '[data-action="task-tab"][data-tab="ev"]'], ['click', '.evidence-card[data-ev="EV-TC017"]']], shot: 'wb-evidence-1440' },
     { name: 'wb-evidence-390', w: P, h: PH, shot: 'wb-evidence-390' },
-    { name: 'wb-task-design-1440', w: W, h: H9, do: [['click', '.modal-x'], ['click', '[data-action="toggle-group"][data-group="设计段"]'], ['click', '.todo-row[data-task="T-DES-0109"]'], ['wait', 2700]], shot: 'wb-task-design-1440' },
+    { name: 'wb-task-test-1440', w: W, h: H9, do: [['click', '.modal-x'], ['click', '[data-action="task-tab"][data-tab="flow"]']], shot: 'wb-task-test-1440' },
+    /* 归因确认的入口在测试段作业现场；返回列表后待办状态与指标随之更新 */
+    { name: 'wb-approve-h10', do: [['click', '[data-action="approve-h10"]'], ['wait', 2700]], shot: 'wb-approve-h10' },
+    { name: 'wb-back-verify', do: [['scrollTop'], ['click', '[data-action="task-back"]']], expect: '.kpi-strip', expectText: '修复回测执行中' },
+    { name: 'wb-home-approved-1440', shot: 'wb-home-approved-1440' },
+    { name: 'wb-task-design-1440', do: [['click', '[data-action="toggle-group"][data-group="设计段"]'], ['click', '.todo-row[data-task="T-DES-0109"]'], ['wait', 2700]], shot: 'wb-task-design-1440' },
     { name: 'wb-task-design-790', w: M7, h: H9, shot: 'wb-task-design-790' },
     { name: 'wb-task-design-390', w: P, h: PH, shot: 'wb-task-design-390' },
     { name: 'wb-task-design-detail-1440', w: W, h: H9, do: [['scrollTo', '.dstep-head']], shot: 'wb-task-design-detail-1440' },
     { name: 'wb-ir-modal-1440', do: [['click', '[data-action="dseg-pick"][data-dseg="2"]'], ['scrollTo', '.dstep-head'], ['click', '[data-action="ir-workbench"]']], shot: 'wb-ir-modal-1440' },
     { name: 'wb-task-dev-1440', do: [['click', '.modal-x'], ['click', '[data-action="task-back"]'], ['click', '.todo-row[data-task="T-DEV-SVC"]'], ['wait', 2700], ['scrollTo', '.af-pipeline']], shot: 'wb-task-dev-1440' },
     { name: 'wb-task-dev-390', w: P, h: PH, shot: 'wb-task-dev-390' },
-    { name: 'wb-back-verify', w: W, h: H9, do: [['scrollTop'], ['click', '[data-action="task-back"]']], expect: '.hero' },
-    { name: 'wb-home-approved-1440', do: [['click', '[data-action="approve-h10"]'], ['wait', 500]], shot: 'wb-home-approved-1440' },
-    { name: 'wb-home-done-1440', do: [['click', '[data-action="deploy-fix"]'], ['click', '[data-action="pass-retest"]'], ['click', '[data-action="approve-h07"]'], ['click', '[data-action="approve-h08"]'], ['click', '[data-action="publish-success"]'], ['click', '[data-action="approve-knowledge"]'], ['wait', 2600]], shot: 'wb-home-done-1440' },
+    { name: 'wb-back-verify-2', w: W, h: H9, do: [['scrollTop'], ['click', '[data-action="task-back"]']], expect: '.kpi-strip' },
     /* ---- 团队空间 ---- */
     { name: 'team-map-1440', w: W, h: H9, url: T, shot: 'team-map-1440' },
     { name: 'team-map-790', w: M7, h: H9, shot: 'team-map-790' },
@@ -168,6 +172,7 @@ async (page) => {
     if (s.shot) await page.screenshot({ path: OUT + s.shot + '.png' })
     let expectOk = true
     if (s.expect) expectOk = (await page.locator(s.expect).count()) > 0
+    if (s.expectText) expectOk = expectOk && await page.evaluate(t => document.querySelector('#preview > div').shadowRoot.querySelector('.page').innerHTML.includes(t), s.expectText)
     const flag = (!a.fatal) && a.fill && !a.hScroll && !a.docHScroll && !a.clipped.length && !a.textClip.length && !a.overlap.length && a.modalIn !== false && !fails.length && expectOk
     report.push({ step: s.name, ok: flag, ...(a.fatal ? a : {}), ...(a.fill ? {} : { fill: a.fill }), ...(a.clipped.length ? { clipped: a.clipped } : {}), ...(a.hScroll ? { hScroll: true } : {}),
       ...(a.docHScroll ? { docHScroll: true } : {}), ...(a.textClip.length ? { textClip: a.textClip } : {}), ...(a.ellipsis ? { ellipsis: a.ellipsis } : {}),
