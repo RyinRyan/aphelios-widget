@@ -87,3 +87,77 @@
 .agent-id{display:flex;flex-direction:column;align-items:flex-start;gap:5px}.todo-params{margin:0;padding:0;border:0;background:none;color:#6753cf;font-size:12px;line-height:1.3;font-weight:600}.todo-params:hover{background:none;text-decoration:underline}@media(max-width:1200px){.row>.agent-id{gap:1px}.todo-params{font-size:11px}}
 
 .status-parameter{position:relative;display:inline-block}.status-trigger{display:block;padding:0;background:none;border-radius:22px;text-align:left}.status-trigger:focus-visible{outline:2px solid #7657ec;outline-offset:3px}.status-preview{display:none;position:absolute;z-index:4;top:calc(100% + 8px);left:0;width:240px;max-width:calc(100vw - 40px);padding:13px 15px;border:1px solid #e3e7fa;border-radius:12px;background:white;box-shadow:0 10px 28px #3b4b9a33;color:#414a71;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:none}.status-preview strong,.status-preview small{display:block}.status-preview strong{color:#232b55;margin-bottom:5px}.status-preview small{margin-top:7px;color:#8174cd}.status-parameter:hover .status-preview,.status-parameter:focus-within .status-preview{display:block}.agent-id{display:block}
+/* REQ-009：Workflow 节点进度与“待输入”状态。绿=已完成，闪烁黄=进行中，黄色空心环=等待输入，红=失败，灰=待执行。 */
+.status.waiting{background:#fff1bd;color:#7a5200}
+.status-cell{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.status-cell .status-parameter{position:static}
+.status-cell .status-preview{top:calc(100% + 4px)}
+.row-progress{max-width:100%;min-width:0}
+.wf-parameter{position:relative;display:block;max-width:100%}
+.wf-trigger{display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:100%;min-width:0;padding:0;background:none;text-align:left;border-radius:6px}
+.wf-trigger:focus-visible{outline:2px solid #7657ec;outline-offset:3px}
+.wf{display:inline-flex;align-items:center;max-width:100%;min-width:0}
+.wf-node{display:inline-flex;flex-direction:column;align-items:center;flex:0 1 auto;min-width:0}
+.wf-node i{display:block;flex:0 0 auto;width:12px;height:12px;border-radius:50%;background:#cdd3e6}
+.wf-node em{display:block;max-width:84px;min-width:0;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:12px;line-height:1.3;color:#7680a8;text-align:center}
+.wf-node.done i{background:#36c94e}
+.wf-node em{font-weight:400}
+.wf-node.done em{color:#1f7a35}
+.wf-node.pending i{background:#cdd3e6}
+.wf-node.running i{background:#ffc400;animation:wf-blink 1s ease-in-out infinite}
+.wf-node.waiting i{background:#fff;border:3px solid #e0a000;box-shadow:0 0 0 3px #fff0b8}
+.wf-node.failed i{background:#f1244b}
+.wf-node.running em,.wf-node.waiting em{color:#8a5a00;font-weight:700}
+.wf-node.failed em{color:#c81e3f;font-weight:700}
+.wf-link{flex:1 1 12px;min-width:10px;max-width:40px;height:3px;border-radius:3px;background:#dfe3f2}
+.wf-link.done{background:#36c94e}
+.wf-link.failed{background:#f1244b}
+.wf-named{align-items:flex-start}
+.wf-named .wf-link{margin-top:4.5px}
+.wf-current{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:1.3;color:#7680a8}
+.wf-current.waiting{color:#8a5a00;font-weight:700}
+.wf-current.failed{color:#c81e3f;font-weight:700}
+@keyframes wf-blink{0%,100%{opacity:1;box-shadow:0 0 0 3px #ffe08a}50%{opacity:.2;box-shadow:0 0 0 0 #ffe08a}}
+@media(prefers-reduced-motion:reduce){.wf-node.running i,.wf-legend i.running{animation:none;box-shadow:0 0 0 3px #ffe08a}}
+.wf-preview{display:none;position:absolute;z-index:5;top:calc(100% + 6px);left:0;width:270px;max-width:calc(100vw - 40px);padding:13px 15px;border:1px solid #e3e7fa;border-radius:12px;background:#fff;box-shadow:0 10px 28px #3b4b9a33;color:#414a71;font-size:12px;line-height:1.6;overflow-wrap:anywhere;pointer-events:none}
+.wf-parameter:hover .wf-preview,.wf-parameter:focus-within .wf-preview{display:block}
+.wf-preview strong,.wf-preview small{display:block}
+.wf-preview strong{margin-bottom:6px;color:#232b55}
+.wf-preview small{margin-top:7px;color:#8174cd}
+.wf-preview ul{list-style:none;margin:0;padding:0}
+.wf-preview li{display:flex;align-items:center;gap:8px}
+.wf-preview li::before{content:'';flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#cdd3e6}
+.wf-preview li.done::before{background:#36c94e}
+.wf-preview li.running::before{background:#ffc400}
+.wf-preview li.waiting::before{background:#fff;box-shadow:inset 0 0 0 2px #e0a000}
+.wf-preview li.failed::before{background:#f1244b}
+.wf-preview li b{margin-left:auto;font-weight:400;color:#8992b0}
+@media(max-width:700px){.wf-preview{display:none!important}}
+/* 列表：有进度的任务让状态区纵跨两行，进度条单独占一行，不挤压状态、Agent 编号和操作按钮。 */
+@media(max-width:1200px){
+ .row>.status-cell:has(.row-progress){grid-row:2/4;align-self:start}
+ .row:has(.row-progress)>input,.row:has(.row-progress)>.tag{grid-row:1/4}
+}
+.activity-progress{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 16px;margin-top:10px;max-width:100%;min-width:0}
+.activity-progress .wf-current{margin-top:3px}
+.activity-note{margin:12px 0 0;font-size:12px;line-height:1.5;color:#8992b0}
+.detail-progress{margin-top:16px;padding:14px 16px;border:1px solid #e7eaf8;border-radius:15px;background:#fff}
+/* 详情加入进度区后在手机上可能高于视口，允许在弹窗内滚动，保证底部操作可达。 */
+.detail-dialog{max-height:calc(100vh - 24px);overflow:auto}
+.progress-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.progress-head strong{font-size:14px;color:#252b51}
+#detailWorkflowName{font-size:13px;color:#6d58d5}
+.demo-tag{font-style:normal;padding:2px 8px;border-radius:8px;background:#f0efff;color:#654ddd;font-size:11px;font-weight:700}
+.detail-stepper{margin-top:16px}
+.progress-empty{display:block;padding:14px;border:1px dashed #dfe3f2;border-radius:12px;color:#929bb7;font-size:13px;text-align:center}
+.progress-text{margin:12px 0 0;font-size:13px;line-height:1.5;color:#5b6590}
+.wf-legend{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:12px 0 0;padding:0;font-size:12px;color:#7680a8}
+.wf-legend[hidden]{display:none}
+.wf-legend i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:50%;background:#cdd3e6;vertical-align:-1px}
+.wf-legend i.done{background:#36c94e}
+.wf-legend i.running{background:#ffc400;animation:wf-blink 1s ease-in-out infinite}
+.wf-legend i.waiting{background:#fff;box-shadow:inset 0 0 0 2px #e0a000}
+.wf-legend i.failed{background:#f1244b}
+.input-notice{margin-top:14px;padding:12px 14px;border:1px solid #f3d47f;border-radius:12px;background:#fff8dc;color:#7a5200;font-size:13px;line-height:1.6}
+.input-notice strong{display:block;color:#5c3f00}
+.input-notice p{margin:6px 0;color:#101650}

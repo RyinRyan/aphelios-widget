@@ -21,6 +21,15 @@ python -m http.server 8000 --bind 127.0.0.1 --directory demo
 
 访问 `http://127.0.0.1:8000/`。2026-11-24 已加载并保存首页和方案配置弹窗截图，证据见 [REQ-005](../requirements/REQ-005-2026-11-24-widget-requirements.md)。
 
+2026-12-09 起，REQ-005、REQ-006 的交互截图和 [REQ-009](../requirements/REQ-009-2026-12-09-workflow-progress-and-waiting-input.md) 的节点进度截图统一由走查脚本生成。在仓库根目录打开浏览器并运行：
+
+```powershell
+playwright-cli open http://127.0.0.1:8000/
+playwright-cli run-code --filename docs/guides/scripts/todo-widget-walkthrough.js --raw
+```
+
+[走查脚本](scripts/todo-widget-walkthrough.js) 用真实点击依次完成执行方案创建、下发、参数查看和进度推进，把截图写入 `assets/screenshots/` 下的 CL-005、CL-006、REQ-006、REQ-009 目录，并返回每一步的状态检查结果；截图前会把进行中节点的闪烁动画定格在亮起状态。脚本依赖演示数据的默认状态和模拟节奏，页面调整后需同步修改。单次运行只代表脚本覆盖到的路径，其余浏览器和真实 AgentSpace 宿主需另行验证；REQ-009 的改动前截图无法由脚本生成。
+
 ## 行云Next Widget 的走查截图
 
 行云Next 的五个 Widget 需要 Vite 编译，不能用静态服务预览。2026-12-09 按 [REQ-008](../requirements/REQ-008-2026-12-09-xingyun-next-widget-split.md) 拆分时，使用下面的流程完成截图和布局检查。

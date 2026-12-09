@@ -4,8 +4,8 @@
 |---|---|
 | 需求编号 | REQ-005 |
 | 创建日期 | 2026-11-24 |
-| 版本 | 1.6 |
-| 更新日期 | 2026-11-24 |
+| 版本 | 1.7 |
+| 更新日期 | 2026-12-09 |
 | 文档性质 | 本轮完整需求文档，含业务规则、功能交互、关键截图与验收范围 |
 | 状态 | 供评审 |
 | 文档定位 | 当前 Widget 需求的唯一完整规格；旧分项草稿已合并删除 |
@@ -13,6 +13,8 @@
 ## 本轮页面变更与目标
 
 本轮新增部门差异展示、详情内下发、空间执行方案管理及方案选择，保留原系统跳转，并采用紧凑的自适应布局。当前整理仅清理被取代的文档，未改业务页面，复用已验证的实际截图。
+
+2026-12-09 更新：任务状态区新增 Workflow 节点进度条和“待输入”状态，规则与交互见 [REQ-009](REQ-009-2026-12-09-workflow-progress-and-waiting-input.md)；受列表样式变化影响的截图已按当前页面重新截取。
 
 同一 US 的 MDE、SWE、TE 分别可能执行软件实现设计、代码实现、测试设计或执行，用户应能表达本次工作目标。Widget 通过事件传递执行方案，不直接调用 Workflow / Agent。
 
@@ -47,7 +49,7 @@
 }
 ```
 
-示例 eventType 仅说明结构，不定义正式事件编码。任务展示分配中、执行中、失败、已完成，不展示进度百分比；未下发待办显示待处理。模拟下发后为分配中。
+示例 eventType 仅说明结构，不定义正式事件编码。任务展示分配中、执行中、失败、已完成，不展示进度百分比；未下发待办显示待处理。模拟下发后为分配中。[REQ-009](REQ-009-2026-12-09-workflow-progress-and-waiting-input.md) 在此基础上增加“待输入”状态，并在 Agent 拉起 Workflow 后显示节点进度条（按节点显示，不是百分比）；演示中下发后会自动模拟推进到已完成。
 
 ## 1. Host 画布及部门首页
 
@@ -57,15 +59,15 @@
 
 装备部首页：
 
-![装备部首页](../../assets/screenshots/CL-006/01-equipment.png)
+![装备部首页](../../assets/screenshots/CL-006/01-equipment.jpg)
 
 MAE-CN 首页使用 IR 和 SR，总数 14：
 
-![MAE-CN首页](../../assets/screenshots/CL-006/02-cn.png)
+![MAE-CN首页](../../assets/screenshots/CL-006/02-cn.jpg)
 
 选择 US，来源只显示 CoreALM：
 
-![US筛选](../../assets/screenshots/CL-006/05-us-filter.png)
+![US筛选](../../assets/screenshots/CL-006/05-us-filter.jpg)
 
 ## 2. 待办预览、详情与原系统跳转
 
@@ -75,7 +77,7 @@ MAE-CN 首页使用 IR 和 SR，总数 14：
 
 用户可从详情直接点击“交给 Agent”，无需关闭后返回列表。
 
-![详情内下发](../../assets/screenshots/CL-006/06-detail.png)
+![详情内下发](../../assets/screenshots/CL-006/06-detail.jpg)
 
 ## 3. 创建与管理执行方案
 
@@ -83,29 +85,29 @@ MAE-CN 首页使用 IR 和 SR，总数 14：
 
 创建示例：US、软件实现设计、software_design、MDE，以及工作说明。不配置或拉取 Workflow / Agent 列表。
 
-![填写方案](../../assets/screenshots/CL-006/03-create-plan.png)
+![填写方案](../../assets/screenshots/CL-006/03-create-plan.jpg)
 
 创建后显示方案及编辑、停用和删除操作：
 
-![管理列表](../../assets/screenshots/CL-006/04-plan-list.png)
+![管理列表](../../assets/screenshots/CL-006/04-plan-list.jpg)
 
 编辑时英文标识及类别锁定：
 
-![编辑限制](../../assets/screenshots/CL-006/09-edit-plan.png)
+![编辑限制](../../assets/screenshots/CL-006/09-edit-plan.jpg)
 
 停用后显示启用操作；已经创建的任务继续显示其方案快照：
 
-![停用状态](../../assets/screenshots/CL-006/10-disabled-plan.png)
+![停用状态](../../assets/screenshots/CL-006/10-disabled-plan.jpg)
 
 ## 4. 下发选择与任务回显
 
 详情或列表下发均进入相同流程。有启用方案时显示工作目标、说明、角色和英文标识；未选择时确认按钮禁用。无启用方案时保留原有下发流程。
 
-![方案选择](../../assets/screenshots/CL-006/07-select-plan.png)
+![方案选择](../../assets/screenshots/CL-006/07-select-plan.jpg)
 
 确认后显示分配中；追踪区新增任务并显示方案名称及英文标识。本图 US-3350 下发后，追踪总数为 4：
 
-![任务回显](../../assets/screenshots/CL-006/08-dispatched.png)
+![任务回显](../../assets/screenshots/CL-006/08-dispatched.jpg)
 
 Webhook 顶层 executionPlan、eventType 联合筛选以及历史快照遵循本文业务规则。Widget 发布事件，不直接拉起执行实体。
 
@@ -113,11 +115,11 @@ Webhook 顶层 executionPlan、eventType 联合筛选以及历史快照遵循本
 
 宽屏采用列式浏览，中等宽度以摘要和状态操作两层组织，手机采用紧凑摘要及操作区。检查信息密度、层级和操作可达性，不只检查无溢出。当前布局截图如下，已废弃的过渡布局不再保留。
 
-![宽屏](../../assets/screenshots/CL-005/desktop.png)
+![宽屏](../../assets/screenshots/CL-005/desktop.jpg)
 
-![中等宽度](../../assets/screenshots/CL-005/medium.png)
+![中等宽度](../../assets/screenshots/CL-005/medium.jpg)
 
-![手机宽度](../../assets/screenshots/CL-005/mobile.png)
+![手机宽度](../../assets/screenshots/CL-005/mobile.jpg)
 
 ## 数据链路与操作边界
 
@@ -130,6 +132,8 @@ Webhook 顶层 executionPlan、eventType 联合筛选以及历史快照遵循本
 关键交互截图使用 MAE-CN 或装备部，视口为 1440 × 1000 CSS px，完整页面截图高度可以超过视口；响应式截图为 790 和 390 CSS px。
 
 已实际验证部门切换、方案创建、类别筛选、详情内下发、方案选择、分配中和方案回显、编辑英文标识锁定、停用状态，以及三个尺寸无页面横向溢出。已修复 MAE-CN 徽标固定为 12 的问题。
+
+2026-12-09：任务状态区新增节点进度条和“待输入”状态后，本文全部截图已按当前页面重新截取，文件改为 JPEG 并使用 .jpg 扩展名；样例任务 US-3320 调整为“待输入”。本次重新验证了部门切换、方案创建、编辑锁定、停用、类别筛选、详情和下发入口；未验证范围与上文相同。
 
 截图不表示真实业务集成或所有分支均验收通过。本轮证据不覆盖真实来源跳转、跨用户空间权限、后端 Webhook 发送、删除确认或全部失败分支。demo 使用单个模拟空间、样例和内存配置，刷新后清除。空间对象类别在 demo 中借助部门配置模拟，实际应由空间配置提供。
 
@@ -154,3 +158,4 @@ Webhook 顶层 executionPlan、eventType 联合筛选以及历史快照遵循本
 | 2026-11-24 | 1.5 | 合并分项有效内容，删除已替代草稿及过渡记录，统一需求入口 |
 
 | 2026-11-24 | 1.6 | 增加稳定编号与创建日期，统一文件命名 |
+| 2026-12-09 | 1.7 | 关联 REQ-009：任务状态新增 Workflow 节点进度和“待输入”；按当前页面重新截取全部截图并改为 JPEG |
