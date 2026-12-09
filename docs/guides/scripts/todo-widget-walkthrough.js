@@ -19,6 +19,19 @@ async (page) => {
   };
   const calm = () => page.waitForFunction(() => !document.getElementById('toast').classList.contains('show'), null, { timeout: 6000 }).then(() => page.waitForTimeout(300));
   const overflow = () => page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
+  // 列表中进度条的位置：宽屏（≥1201px）在状态标签左侧同行，其余宽度在状态标签下方。
+  const layout = () => page.evaluate(() => {
+    const box = element => { const r = element.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height }; };
+    const row = document.querySelector('.row:has([data-status-cell="FE-2841"])');
+    const progress = box(row.querySelector('.row-progress'));
+    const status = box(row.querySelector('.status-cell'));
+    return {
+      besideStatus: progress.right <= status.left + 0.5 && progress.top < status.bottom && progress.bottom > status.top,
+      belowStatus: progress.top >= status.bottom - 0.5,
+      rowHeight: Math.round(box(row).height),
+      plainRowHeight: Math.round(box(document.querySelector('.row:has([data-status-cell="RR-5672"])')).height)
+    };
+  });
 
   // 一、REQ-005：响应式首页、部门首页、执行方案管理、筛选、详情与下发
   await page.goto(url);
@@ -127,6 +140,12 @@ async (page) => {
   await page.goto(url);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await shot('REQ-009/home-1440.jpg', { fullPage: true });
+  const wideLayout = { 1440: await layout() };
+  await page.setViewportSize({ width: 1201, height: 1000 });
+  await shot('REQ-009/home-1201.jpg', { fullPage: true });
+  wideLayout[1201] = await layout();
+  const overflow1201 = await overflow();
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.locator('[data-progress="FE-2841"]').hover();
   await page.waitForTimeout(250);
   await shot('REQ-009/progress-hover-1440.jpg');
@@ -160,9 +179,11 @@ async (page) => {
   await page.setViewportSize({ width: 790, height: 900 });
   await shot('REQ-009/home-790.jpg', { fullPage: true });
   const overflow790 = await overflow();
+  const narrowLayout = { 790: await layout() };
   await page.setViewportSize({ width: 390, height: 844 });
   await shot('REQ-009/home-390.jpg', { fullPage: true });
   const overflow390 = await overflow();
+  narrowLayout[390] = await layout();
   await page.locator('[data-progress="US-3320"]').click();
   await page.waitForTimeout(250);
   await page.evaluate(() => { $('detailDialog').scrollTop = 99999; });
@@ -178,6 +199,6 @@ async (page) => {
   await page.waitForTimeout(250);
   await shot('REQ-009/failed-detail-1440.jpg');
   await page.click('#closeDetail');
-  log.req009 = { running, waiting, done, overflow790, overflow390 };
+  log.req009 = { running, waiting, done, wideLayout, narrowLayout, overflow790, overflow390, overflow1201 };
   return JSON.stringify(log);
 }

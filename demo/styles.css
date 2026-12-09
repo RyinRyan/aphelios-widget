@@ -89,7 +89,7 @@
 .status-parameter{position:relative;display:inline-block}.status-trigger{display:block;padding:0;background:none;border-radius:22px;text-align:left}.status-trigger:focus-visible{outline:2px solid #7657ec;outline-offset:3px}.status-preview{display:none;position:absolute;z-index:4;top:calc(100% + 8px);left:0;width:240px;max-width:calc(100vw - 40px);padding:13px 15px;border:1px solid #e3e7fa;border-radius:12px;background:white;box-shadow:0 10px 28px #3b4b9a33;color:#414a71;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:none}.status-preview strong,.status-preview small{display:block}.status-preview strong{color:#232b55;margin-bottom:5px}.status-preview small{margin-top:7px;color:#8174cd}.status-parameter:hover .status-preview,.status-parameter:focus-within .status-preview{display:block}.agent-id{display:block}
 /* REQ-009：Workflow 节点进度与“待输入”状态。绿=已完成，闪烁黄=进行中，黄色空心环=等待输入，红=失败，灰=待执行。 */
 .status.waiting{background:#fff1bd;color:#7a5200}
-.status-cell{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.status-cell{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 .status-cell .status-parameter{position:static}
 .status-cell .status-preview{top:calc(100% + 4px)}
 .row-progress{max-width:100%;min-width:0}
@@ -133,10 +133,33 @@
 .wf-preview li.failed::before{background:#f1244b}
 .wf-preview li b{margin-left:auto;font-weight:400;color:#8992b0}
 @media(max-width:700px){.wf-preview{display:none!important}}
-/* 列表：有进度的任务让状态区纵跨两行，进度条单独占一行，不挤压状态、Agent 编号和操作按钮。 */
+/* 列表：宽屏时进度条独占状态左侧的一列，与状态同行，占用摘要与状态之间的空白；没有进度的任务由摘要占用该列。 */
+@media(min-width:1201px){
+ .row{grid-template-columns:32px 72px minmax(0,1.6fr) minmax(150px,.7fr) minmax(112px,.5fr) 110px 180px 28px}
+ .row>div.row-progress{grid-column:4;grid-row:1;align-self:center;justify-self:end;width:100%}
+ .row>div.status-cell{grid-column:5;grid-row:1;align-self:center}
+ .row:not(:has(.row-progress))>.item-summary{grid-column:3/5}
+ .row-progress .wf-trigger{width:100%}
+ .row-progress .wf{width:100%;justify-content:flex-end}
+ .row-progress .wf-current{width:100%;text-align:right}
+}
+/* 任务追踪的总览在 1201～1359px 不足 454px，放不下任务总数和图例，图例会压到分隔线或活动列表上，改为上下排列；1360px 起恢复左右排列。 */
+@media(min-width:1201px) and (max-width:1359px){
+ .tracking-body{grid-template-columns:1fr}
+ .overview{border-right:0;border-bottom:1px solid #d8dfff;justify-content:center;padding:12px 0}
+ .activity{padding:20px 0 0}
+}
+/* 中等和手机宽度：状态左侧没有空白，进度条在状态、Agent 编号下方单独占一行。 */
 @media(max-width:1200px){
- .row>.status-cell:has(.row-progress){grid-row:2/4;align-self:start}
  .row:has(.row-progress)>input,.row:has(.row-progress)>.tag{grid-row:1/4}
+}
+@media(min-width:701px) and (max-width:1200px){
+ .row>div.status-cell{grid-column:3;grid-row:2;justify-self:start}
+ .row>div.row-progress{grid-column:3/5;grid-row:3;justify-self:start}
+}
+@media(max-width:700px){
+ .row>div.status-cell{grid-column:1/4;grid-row:2;justify-self:start}
+ .row>div.row-progress{grid-column:1/6;grid-row:3;justify-self:start}
 }
 .activity-progress{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 16px;margin-top:10px;max-width:100%;min-width:0}
 .activity-progress .wf-current{margin-top:3px}
