@@ -21,14 +21,14 @@ python -m http.server 8000 --bind 127.0.0.1 --directory demo
 
 访问 `http://127.0.0.1:8000/`。2026-11-24 已加载并保存首页和方案配置弹窗截图，证据见 [REQ-005](../requirements/REQ-005-2026-11-24-widget-requirements.md)。
 
-2026-12-09 起，REQ-005、REQ-006 的交互截图、[REQ-009](../requirements/REQ-009-2026-12-09-workflow-progress-and-waiting-input.md) 的节点进度截图和 [REQ-010](../requirements/REQ-010-2026-12-09-widget-size-specs.md) 的尺寸规格截图统一由走查脚本生成。在仓库根目录打开浏览器并运行：
+2026-12-09 起，REQ-005、REQ-006 的交互截图、[REQ-009](../requirements/REQ-009-2026-12-09-workflow-progress-and-waiting-input.md) 的节点进度截图和 [REQ-010](../requirements/REQ-010-2026-12-09-widget-size-specs.md) 的尺寸规格截图统一由走查脚本生成；2026-12-11 起，[REQ-011](../requirements/REQ-011-2026-12-11-completed-task-rerun.md) 的重新执行截图也由该脚本生成。在仓库根目录打开浏览器并运行：
 
 ```powershell
 playwright-cli open http://127.0.0.1:8000/
 playwright-cli run-code --filename docs/guides/scripts/todo-widget-walkthrough.js --raw
 ```
 
-[走查脚本](scripts/todo-widget-walkthrough.js) 用真实点击依次完成执行方案创建、下发、参数查看、进度推进和尺寸规格切换，把截图写入 `assets/screenshots/` 下的 CL-005、CL-006、REQ-006、REQ-009、REQ-010 目录，并返回每一步的状态检查结果；截图前会把进行中节点的闪烁动画定格在亮起状态。脚本依赖演示数据的默认状态和模拟节奏，页面调整后需同步修改。单次运行只代表脚本覆盖到的路径，其余浏览器和真实 AgentSpace 宿主需另行验证；REQ-009 的改动前截图无法由脚本生成。
+[走查脚本](scripts/todo-widget-walkthrough.js) 用真实点击依次完成执行方案创建、下发、参数查看、进度推进、尺寸规格切换和已完成任务的重新执行，把截图写入 `assets/screenshots/` 下的 CL-005、CL-006、REQ-006、REQ-009、REQ-010、REQ-011 目录，并返回每一步的状态检查结果；截图前会把进行中节点的闪烁动画定格在亮起状态。演示数据初始没有已完成的任务，脚本会先下发一项待办并等待约 33 秒。脚本依赖演示数据的默认状态和模拟节奏，页面调整后需同步修改。单次运行只代表脚本覆盖到的路径，其余浏览器和真实 AgentSpace 宿主需另行验证；REQ-009 的改动前截图无法由脚本生成。
 
 ## 行云Next Widget 的走查截图
 

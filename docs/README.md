@@ -2,7 +2,7 @@
 
 | 目录 | 用途 | 入口 |
 |---|---|---|
-| requirements | 当前有效需求，包含规则、交互、截图和验收 | [需求索引与当前规格](requirements/README.md)；近期新增 [Widget 尺寸规格](requirements/REQ-010-2026-12-09-widget-size-specs.md) 和 [Workflow 节点进度与待输入状态](requirements/REQ-009-2026-12-09-workflow-progress-and-waiting-input.md) |
+| requirements | 当前有效需求，包含规则、交互、截图和验收 | [需求索引与当前规格](requirements/README.md)；近期新增 [已完成任务重新执行](requirements/REQ-011-2026-12-11-completed-task-rerun.md)、[Widget 尺寸规格](requirements/REQ-010-2026-12-09-widget-size-specs.md) 和 [Workflow 节点进度与待输入状态](requirements/REQ-009-2026-12-09-workflow-progress-and-waiting-input.md) |
 | guides | 文档规范、模板和调测方法 | [编写规范](guides/requirements-standard.md) |
 | reference | 用户提供的原始输入，不等同当前规格 | [参考说明](reference/README.md) |
 
