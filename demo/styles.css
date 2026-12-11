@@ -442,8 +442,7 @@
 .plan-rerun{display:flex;align-items:flex-start;gap:6px;padding:10px 12px;border:1px solid #e3e7fa;border-radius:12px;background:#f3f5ff;color:#4a5480;line-height:1.6}
 .plan-rerun .redo-icon{margin-top:2px;color:#654ddd}
 .plan-rerun[hidden]{display:none}
-/* 任务追踪：同一待办有多条任务时每条标注“第 n 次”；历史任务行略微弱化，最新的一次保持原有样式。 */
-.activity-run{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:8px;background:#f0efff;color:#654ddd;font-size:12px;font-weight:700;line-height:1.4;vertical-align:1px;white-space:nowrap}
+/* 任务追踪：每一次执行是一条记录，不标注次序；不是当前任务的历史记录略微弱化，并单独提供“查看结果”。 */
 .activity-row.past .activity-name{color:#4a5480}
 .activity-row.past .bolt{color:#8d97c8}
 .result-link{background:none;color:#654ddd;border-radius:9px;padding:7px 6px;font-size:13px;font-weight:700;white-space:nowrap}

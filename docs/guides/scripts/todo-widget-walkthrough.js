@@ -235,7 +235,7 @@ async (page) => {
   // 五、REQ-011：已完成任务的重新执行。初始数据没有已完成的任务，按真实流程下发 DTS-0841 并等待完成（约 33 秒）。
   const redoState = () => page.evaluate(() => {
     const item = items.find(entry => entry.id === 'DTS-0841');
-    return { status: item.status, agent: item.agent, past: (item.pastRuns || []).map(run => `${run.agent}/${run.status}`), total: $('totalTasks').textContent, legend: [...document.querySelectorAll('#legend li')].map(li => li.textContent).join('，'), runs: [...document.querySelectorAll('#activityRows .activity-row')].filter(row => row.textContent.includes('DTS-0841')).map(row => row.innerText.replace(/\s+/g, ' ').slice(0, 70)) };
+    return { status: item.status, agent: item.agent, past: (item.pastRuns || []).map(run => `${run.agent}/${run.status}`), total: $('totalTasks').textContent, legend: [...document.querySelectorAll('#legend li')].map(li => li.textContent).join('，'), ordinals: [...document.querySelectorAll('#activityRows .activity-row')].filter(row => /第 \d+ 次/.test(row.innerText)).length, runs: [...document.querySelectorAll('#activityRows .activity-row')].filter(row => row.textContent.includes('DTS-0841')).map(row => row.innerText.replace(/\s+/g, ' ').slice(0, 70)) };
   });
   const waitCompleted = () => page.waitForFunction(() => items.find(item => item.id === 'DTS-0841').status === '已完成', null, { timeout: 60000 });
   // 图标检查：页面没有横向溢出，图标在行内可以点击，并且不与“查看结果”和“更多”按钮重叠。
@@ -391,10 +391,17 @@ async (page) => {
   await calm();
   await page.locator('[data-redo="DTS-0841"]').click();
   await page.waitForTimeout(250);
-  await shot('REQ-011/plan-prefilled-1440.jpg');
-  const planPrefilled = await page.evaluate(() => ({ checked: !!document.querySelector('input[name="executionPlan"]:checked'), submitDisabled: $('submitPlan').disabled, noteHidden: $('planRerunNote').hidden, values: [...document.querySelectorAll('[data-input-field]')].map(input => input.value) }));
-  // 修改其中一个字段后确认；历史任务行查看的是上一次的填写值。
+  await shot('REQ-011/plan-dialog-1440.jpg');
+  // 重新执行与首次下发一致：不默认选中上次的方案，选中方案后字段也是空的。
+  const planDialog = await page.evaluate(() => ({ checked: !!document.querySelector('input[name="executionPlan"]:checked'), submitDisabled: $('submitPlan').disabled, noteHidden: $('planRerunNote').hidden, fieldCount: document.querySelectorAll('[data-input-field]').length }));
+  await page.locator('input[name="executionPlan"]').check();
+  const planFieldsEmpty = await page.evaluate(() => [...document.querySelectorAll('[data-input-field]')].map(input => input.value));
+  await page.selectOption('[data-input-field="0"]', '网络');
   await page.fill('[data-input-field="1"]', 'D:\\logs\\retry');
+  await page.fill('[data-input-field="2"]', 'https://example.com/repo');
+  await page.waitForTimeout(200);
+  await shot('REQ-011/plan-filled-1440.jpg');
+  // 重新填写后确认；历史任务行查看的是上一次的填写值。
   await page.click('#submitPlan');
   await calm();
   await page.locator('.panel.tracking').scrollIntoViewIfNeeded();
@@ -423,6 +430,6 @@ async (page) => {
   await page.waitForTimeout(250);
   const failedRetry = await page.evaluate(() => ({ title: $('dialogTitle').textContent, content: $('dialogContent').textContent }));
   await page.click('#cancelDialog');
-  log.req011 = { redoConfirm, redoAfter, filterDone, redoSmallStats, batchAfter, rr5672, sweepLarge, sweepMedium, expandedRedo, keyboardRedo, keyboardDialog, detailRedo, statusAfterCancel, planPrefilled, pastParams, latestParams, unavailablePlan, failedRetry, rowsBeforeRetry };
+  log.req011 = { redoConfirm, redoAfter, filterDone, redoSmallStats, batchAfter, rr5672, sweepLarge, sweepMedium, expandedRedo, keyboardRedo, keyboardDialog, detailRedo, statusAfterCancel, planDialog, planFieldsEmpty, pastParams, latestParams, unavailablePlan, failedRetry, rowsBeforeRetry };
   return JSON.stringify(log);
 }

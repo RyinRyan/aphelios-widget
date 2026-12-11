@@ -92,12 +92,11 @@ function rowActionCellHTML(item){
 }
 function activityRowHTML(item,pastIndex){
   // pastIndex 指向 item.pastRuns 中的历史任务；不传时为该待办最新的一次任务。
-  const past=pastIndex===undefined?null:item.pastRuns[pastIndex],view=past?{...item,...past}:item,total=1+(item.pastRuns||[]).length;
+  const past=pastIndex===undefined?null:item.pastRuns[pastIndex],view=past?{...item,...past}:item;
   const progress=view.workflow?`<div class="activity-progress">${stepperHTML(view.workflow,true)}<span class="wf-current ${workflowCurrentClass(view)}">${escapeHTML(workflowSummary(view))}</span></div>`:'';
-  const runTag=total>1?`<span class="activity-run">第 ${past?pastIndex+1:total} 次</span>`:'';
   // 历史任务只在任务追踪中出现，单独提供“查看结果”，跳转 AgentSpace 中那一次任务的页面。
   const resultLink=past?`<button type="button" class="result-link" data-result-run="${escapeHTML(item.id)}:${pastIndex}">查看结果 ↗</button>`:'';
-  return `<div class="activity-row${past?' past':''}" ${past?`data-activity-run="${escapeHTML(item.id)}:${pastIndex}"`:`data-activity-row="${escapeHTML(item.id)}"`}><div class="activity-name"><span class="bolt">ϟ</span>${view.agent} ・ ${item.id} ${item.name}${runTag}${view.plan?`<span class="activity-plan">${escapeHTML(view.plan)} · ${escapeHTML(view.planCode)}</span>`:''}${progress}</div><div class="activity-end">${statusHTML(view.status)}<button class="params-link" ${past?`data-params-run="${escapeHTML(item.id)}:${pastIndex}"`:`data-params="${escapeHTML(item.id)}"`}>查看下发参数</button>${resultLink}</div></div>`;
+  return `<div class="activity-row${past?' past':''}" ${past?`data-activity-run="${escapeHTML(item.id)}:${pastIndex}"`:`data-activity-row="${escapeHTML(item.id)}"`}><div class="activity-name"><span class="bolt">ϟ</span>${view.agent} ・ ${item.id} ${item.name}${view.plan?`<span class="activity-plan">${escapeHTML(view.plan)} · ${escapeHTML(view.planCode)}</span>`:''}${progress}</div><div class="activity-end">${statusHTML(view.status)}<button class="params-link" ${past?`data-params-run="${escapeHTML(item.id)}:${pastIndex}"`:`data-params="${escapeHTML(item.id)}"`}>查看下发参数</button>${resultLink}</div></div>`;
 }
 // REQ-011：已完成的任务重新执行后，上一次任务保留在任务追踪中；最新的一次在上，历史任务按时间倒序排列。
 function activityRowsHTML(item){return activityRowHTML(item)+(item.pastRuns||[]).map((_,index)=>index).reverse().map(index=>activityRowHTML(item,index)).join('')}
@@ -154,7 +153,7 @@ $('addField').onclick=()=>{draftFields.push({name:'',key:'',type:'text',required
 $('fieldList').addEventListener('input',e=>{const card=e.target.closest('[data-field]');if(!card||!e.target.dataset.prop)return;const f=draftFields[Number(card.dataset.field)],prop=e.target.dataset.prop;f[prop]=prop==='required'?e.target.checked:prop==='options'?e.target.value.split('\n'):e.target.value});
 $('fieldList').addEventListener('change',e=>{if(e.target.dataset.prop==='type')renderFields()});
 $('fieldList').addEventListener('click',e=>{if(e.target.dataset.removeField!==undefined){draftFields.splice(Number(e.target.dataset.removeField),1);renderFields()}});
-function renderDispatchFields(values=[]){const fields=selectedPlan?.fields||[];$('dispatchFields').innerHTML=fields.length?`<h3>补充信息</h3><p>根据所选方案填写；未标记必填的字段可留空。</p>${fields.map((f,i)=>{const value=values.find(v=>v.key===f.key)?.value||'';return `<label>${escapeHTML(f.name)} ${f.required?'<b class="required">必填</b>':'<small>选填</small>'}${f.type==='select'?`<select data-input-field="${i}"><option value="">请选择</option>${f.options.map(o=>`<option value="${escapeHTML(o)}" ${o===value?'selected':''}>${escapeHTML(o)}</option>`).join('')}</select>`:f.type==='textarea'?`<textarea data-input-field="${i}">${escapeHTML(value)}</textarea>`:`<input data-input-field="${i}" type="text" value="${escapeHTML(value)}" ${f.preset==='log'?'placeholder="填写目标 Host 可访问的路径"':''}>`}</label>`}).join('')}<p id="dispatchError" class="config-error" role="alert"></p>`:'';}
+function renderDispatchFields(){const fields=selectedPlan?.fields||[];$('dispatchFields').innerHTML=fields.length?`<h3>补充信息</h3><p>根据所选方案填写；未标记必填的字段可留空。</p>${fields.map((f,i)=>`<label>${escapeHTML(f.name)} ${f.required?'<b class="required">必填</b>':'<small>选填</small>'}${f.type==='select'?`<select data-input-field="${i}"><option value="">请选择</option>${f.options.map(o=>`<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('')}</select>`:f.type==='textarea'?`<textarea data-input-field="${i}"></textarea>`:`<input data-input-field="${i}" type="text" ${f.preset==='log'?'placeholder="填写目标 Host 可访问的路径"':''}>`}</label>`).join('')}<p id="dispatchError" class="config-error" role="alert"></p>`:'';}
 
 let pendingCandidates=[], selectedPlan=null, availablePlans=[];
 // Agent 任务编号在演示中依次递增，重新执行会生成新的编号。
@@ -199,25 +198,19 @@ function dispatch(ids){
  const hasConfiguredPlans=candidates.some(x=>plansFor(x.type).length);
  if(types.length>1&&hasConfiguredPlans){toast('所选项目没有共同执行方案，请按类别分别下发');return}
  availablePlans=types.length===1?plansFor(types[0]):[];
- const redo=candidates.every(canRedo),previous=previousDispatch(candidates);
+ const redo=candidates.every(canRedo);
  if(availablePlans.length){
-  pendingCandidates=candidates;
-  // 再次下发时默认带入上次的执行方案和填写值；上次方案已停用或删除、或各项之间不一致时不预选。
-  selectedPlan=previous?availablePlans.find(p=>p.code===previous.planCode)||null:null;
+  // 重新执行与首次下发一致：不默认选中上次的方案，也不带入上次的填写值。
+  pendingCandidates=candidates;selectedPlan=null;
   $('planObject').textContent=candidates.length===1?`${candidates[0].id}  ${candidates[0].name}`:'已选择的 '+types[0]+' 待办';
   $('planCount').textContent=`${candidates.length} 项`;
-  $('planOptions').innerHTML=availablePlans.map(p=>`<label class="plan-option"><input type="radio" name="executionPlan" value="${escapeHTML(p.id)}" ${selectedPlan?.id===p.id?'checked':''}><span><strong>${escapeHTML(p.name)}${p.role?`<span class="plan-role">${escapeHTML(p.role)} 常用</span>`:''}</strong><span class="plan-desc">${escapeHTML(p.desc)}</span><span class="plan-target">executionPlan：${escapeHTML(p.code)}</span></span></label>`).join('');
+  $('planOptions').innerHTML=availablePlans.map(p=>`<label class="plan-option"><input type="radio" name="executionPlan" value="${escapeHTML(p.id)}"><span><strong>${escapeHTML(p.name)}${p.role?`<span class="plan-role">${escapeHTML(p.role)} 常用</span>`:''}</strong><span class="plan-desc">${escapeHTML(p.desc)}</span><span class="plan-target">executionPlan：${escapeHTML(p.code)}</span></span></label>`).join('');
   $('planRerunNote').hidden=!candidates.some(canRedo);
-  $('submitPlan').disabled=!selectedPlan;renderDispatchFields(selectedPlan&&previous?previous.values:[]);$('planDialog').showModal();return;
+  $('submitPlan').disabled=true;renderDispatchFields();$('planDialog').showModal();return;
  }
  // 走到这里表示当前没有启用的方案；如果上一次执行使用过方案，需要说明本次不会指定执行方案。
  const unavailable=[...new Set(candidates.filter(x=>canRedo(x)&&x.plan).map(x=>x.plan))];
  modal(redo?'重新执行':'交给 Agent',(redo?`将 ${candidates.length} 项已完成的任务重新交给 Agent 执行？上一次的结果会保留，本次会生成新的 Agent 任务。`:`将 ${candidates.length} 项待办交给 Agent 执行？`)+(unavailable.length?`上一次使用的执行方案“${unavailable.join('”“')}”当前未启用，本次不会指定执行方案。`:'')+`这是本地演示，不会连接实际服务。`,()=>completeDispatch(candidates,null),redo?'确认重新执行':'确认派发');
-}
-// 各项上次使用的方案和填写值完全一致时返回这份记录，用于再次下发时默认带入；没有下发过或不一致时返回 null。
-function previousDispatch(candidates){
- const first=candidates[0],snapshot=item=>JSON.stringify((item.fieldSnapshot||[]).map(f=>[f.key,f.value]));
- return first.planCode&&candidates.every(x=>x.planCode===first.planCode&&snapshot(x)===snapshot(first))?{planCode:first.planCode,values:first.fieldSnapshot||[]}:null;
 }
 $('planOptions').addEventListener('change',e=>{selectedPlan=availablePlans.find(p=>p.id===e.target.value);$('submitPlan').disabled=!selectedPlan;renderDispatchFields()});
 $('closePlan').onclick=()=>$('planDialog').close();$('cancelPlan').onclick=()=>$('planDialog').close();
