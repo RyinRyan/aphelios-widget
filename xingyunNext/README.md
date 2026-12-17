@@ -43,7 +43,3 @@ npm run build 生成 dist/index.esm.js、manifest.json 和 assets/icon.svg，宿
 | 2026-12-09 | REQ-007 v1.1 | 改为独立 Vue 组件，限定在独立目录 |
 | 2026-12-09 | REQ-008 | 拆分为五个独立 Widget，移除侧栏与顶部栏，删除跨 Widget 入口 |
 | 2026-12-09 | REQ-008 v1.1 | 删除「我的工作台」顶部的决策横幅及其中的决策按钮，确认归因的入口保留在测试段作业现场 |
-
-## 交互原型
-
-[个人待办与团队空间](prototypes/team-space/index.html)是独立 HTML 演示，使用本机模拟数据，不参与五个 Widget 的发布。见 [REQ-012](../docs/requirements/REQ-012-2026-12-17-team-space-prototype.md)。
